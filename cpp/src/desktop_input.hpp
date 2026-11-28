@@ -23,5 +23,6 @@ class DesktopInput {
     ControllerSnapshot sample_controller(bool include_identity) const;
     SDL_GameController *controller_ = nullptr;
     ControllerSettings settings_;
+    bool focused_ = true;
 };
 } // namespace eb

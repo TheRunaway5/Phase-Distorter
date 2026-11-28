@@ -33,6 +33,12 @@ DesktopInput::~DesktopInput() {
         SDL_GameControllerClose(controller_);
 }
 void DesktopInput::process_device_event(const SDL_Event &event) {
+    if (event.type == SDL_WINDOWEVENT) {
+        if (event.window.event == SDL_WINDOWEVENT_FOCUS_LOST)
+            focused_ = false;
+        else if (event.window.event == SDL_WINDOWEVENT_FOCUS_GAINED)
+            focused_ = true;
+    }
     if (event.type == SDL_CONTROLLERDEVICEADDED)
         open_controller(event.cdevice.which);
     if (event.type == SDL_CONTROLLERDEVICEREMOVED && controller_ &&
@@ -83,6 +89,10 @@ ControllerSnapshot DesktopInput::sample_controller(bool include_identity) const 
     return snapshot;
 }
 std::uint16_t DesktopInput::buttons() const {
+    // SDL may keep controllers active in the background. Gate gameplay input,
+    // while retaining physical state for diagnostics and sampling it on return.
+    if (!focused_)
+        return 0;
     std::uint16_t buttons = 0;
     const auto *keys = SDL_GetKeyboardState(nullptr);
     // Bit positions match the SNES JOY1 register layout, not SDL key values.
