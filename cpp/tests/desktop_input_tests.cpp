@@ -139,6 +139,39 @@ void linux_contract() {
     SDL_free(genesis);
 #endif
 }
+void focus_contract() {
+    VirtualController pad("Focus test controller", 0x1234, 0x5678);
+    pad.mapping(std::string("a:b0,b:b1,x:b2,y:b3,") + common);
+    eb::DesktopInput input;
+    pad.press(1, true);
+    require(SDL_JoystickSetVirtualAxis(pad.joystick, 0, 20000) == 0, SDL_GetError());
+    SDL_JoystickUpdate();
+    require(input.buttons() == 0x0180, "Focused button/stick input missing");
+
+    SDL_Event event{};
+    event.type = SDL_WINDOWEVENT;
+    event.window.event = SDL_WINDOWEVENT_FOCUS_LOST;
+    input.process_device_event(event);
+    require(input.buttons() == 0, "Unfocused window still receives controller input");
+    require(input.controller_snapshot().game_buttons == 0x0180,
+            "Focus suppression changed the physical controller diagnostics");
+
+    event.window.event = SDL_WINDOWEVENT_SIZE_CHANGED;
+    input.process_device_event(event);
+    require(input.buttons() == 0, "An unrelated window event restored gameplay input");
+    event.window.event = SDL_WINDOWEVENT_FOCUS_GAINED;
+    input.process_device_event(event);
+    require(input.buttons() == 0x0180, "Focus regain did not restore held input");
+
+    event.window.event = SDL_WINDOWEVENT_FOCUS_LOST;
+    input.process_device_event(event);
+    pad.press(1, false);
+    require(SDL_JoystickSetVirtualAxis(pad.joystick, 0, 0) == 0, SDL_GetError());
+    SDL_JoystickUpdate();
+    event.window.event = SDL_WINDOWEVENT_FOCUS_GAINED;
+    input.process_device_event(event);
+    require(input.buttons() == 0, "Release while unfocused left stale gameplay input");
+}
 void hotplug_contract() {
     eb::DesktopInput input;
     require(!input.controller_snapshot().connected, "Disconnected status stale");
@@ -191,6 +224,7 @@ int main() {
         SDL_SetHint(SDL_HINT_JOYSTICK_HIDAPI, "0");
         SDL_SetHint(SDL_HINT_JOYSTICK_ALLOW_BACKGROUND_EVENTS, "1");
         require(SDL_Init(SDL_INIT_GAMECONTROLLER) == 0, SDL_GetError());
+        focus_contract();
         snes_contract(true);
         snes_contract(false);
         linux_contract();
