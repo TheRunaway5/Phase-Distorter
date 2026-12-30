@@ -1199,7 +1199,7 @@ void growth_case(const eb::GameAssets &assets, unsigned character,
     ++growth_counts.payloads;
   };
   auto context = [&](unsigned id) {
-    const auto &extra = initial.characters[id - 1];
+    const auto &extra = pair.party.character(id);
     return eb::native::CharacterGrowthContext{
         extra.boosted_speed,    extra.boosted_guts,
         extra.boosted_vitality, extra.boosted_iq,
@@ -1258,7 +1258,7 @@ void growth_case(const eb::GameAssets &assets, unsigned character,
       compare(e, "growth text effect");
       if (e.mutate) {
         ++pair.party.character(character).base_iq;
-        ++initial.characters[character - 1].boosted_iq;
+        ++pair.party.character(character).boosted_iq;
         story::next_random(random);
         ++growth_counts.mutations;
       }

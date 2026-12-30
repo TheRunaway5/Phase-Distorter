@@ -157,7 +157,7 @@ struct Oracle {
     const unsigned at = l.party + (character - 1) * (95 - delta);
     ++party.character(character).base_iq;
     ++bus->work_ram[at + 34 - delta];
-    ++state.characters[character - 1].boosted_iq;
+    ++party.character(character).boosted_iq;
     ++bus->work_ram[at + 90 - delta];
     if (sequence % 3 == 0) {
       state.event_flags[9] ^= 2; // one-based flag74
@@ -224,7 +224,7 @@ void run(const eb::GameAssets &assets) {
     story::RandomState random{std::uint16_t(level * 191),
                               std::uint16_t(level * 373)};
     auto context = [&](unsigned id) {
-      const auto &e = state.characters[id - 1];
+      const auto &e = party.character(id);
       return CharacterGrowthContext{
           e.boosted_speed, e.boosted_guts, e.boosted_vitality,
           e.boosted_iq,    e.boosted_luck, bool(state.event_flags[9] & 2)};
