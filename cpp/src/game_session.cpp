@@ -43,6 +43,10 @@ GameSession::GameSession(std::span<const std::uint8_t> cartridge, GameVersion ve
     : state_(std::make_unique<State>(cartridge, version, enhanced_gameplay_timing)) {}
 GameSession::~GameSession() = default;
 
+void GameSession::set_msu_audio(MsuAudio *player) {
+    state_->audio_dsp.set_msu_audio(player);
+}
+
 std::uint64_t GameSession::advance_frame(std::uint16_t buttons, std::uint64_t step_limit) {
     auto &state = *state_;
     if (step_limit && state.steps >= step_limit)
@@ -201,6 +205,7 @@ void GameSession::load_snapshot(std::span<const std::uint8_t> snapshot) {
     // Host consumers belong to this session, not to the historical snapshot.
     // Prepare the callback before the no-throw ownership swap so any failure
     // leaves the current machine and its observer untouched.
+    candidate->audio_dsp.set_msu_audio(state_->audio_dsp.msu_audio());
     candidate->frame_observer = state_->frame_observer;
     if (candidate->frame_observer) {
         candidate->hardware.on_presentation_frame = [state = candidate.get()](std::span<const std::uint32_t> pixels,

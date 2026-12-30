@@ -107,6 +107,7 @@ void NativeSession::observe_completed_frames(FrameObserver observer) {
     state_->observer=std::move(observer);
 }
 std::vector<std::int16_t> NativeSession::take_audio_samples() { return state_->audio.take_samples(); }
+void NativeSession::set_msu_audio(MsuAudio *player) { state_->audio.set_msu_audio(player); }
 std::span<const std::uint8_t> NativeSession::save_memory() const { return state_->persistence.archive().bytes(); }
 SessionDiagnostics NativeSession::diagnostics(bool details) const {
     const auto &s=*state_;

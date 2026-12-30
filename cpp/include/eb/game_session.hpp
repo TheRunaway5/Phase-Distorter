@@ -54,6 +54,7 @@ class GameSession {
     void observe_completed_frames(FrameObserver observer);
 
     std::vector<std::int16_t> take_audio_samples();
+    void set_msu_audio(class MsuAudio *player);
     std::span<std::uint8_t> save_memory();
     std::span<const std::uint8_t> save_memory() const;
     SessionDiagnostics diagnostics(bool include_registers = false) const;

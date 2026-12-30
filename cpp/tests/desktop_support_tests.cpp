@@ -69,6 +69,9 @@ eb::LaunchOptions options(std::vector<std::string> arguments) {
 }
 void option_contract() {
     const auto defaults = options({});
+    const auto mods = options({"--portable", "--msu-dir", "My tracks"});
+    require(!defaults.portable && defaults.msu_dir.empty() &&
+                mods.portable && mods.msu_dir == "My tracks", "Optional content flags changed");
     require(!defaults.headless && defaults.vsync && defaults.audio && !defaults.replay_only &&
                 defaults.scale == 3 && defaults.display.frame_limit == 60 &&
                 defaults.display.interpolate_frames && defaults.display.direct_rendering &&
@@ -114,6 +117,7 @@ void option_contract() {
              {"--save", "game.srm", "--no-save"},
              {"--config", "display.cfg", "--no-config"},
              {"--import-only"},
+             {"--msu-dir", ""},
              {"--frames"},
              {"--frames", "-1"},
              {"--steps", "12oops"},
@@ -268,6 +272,22 @@ void replay_contract(const std::filesystem::path &directory) {
     }
     rejects([] { eb::InputReplay invalid({{2, 0}, {1, 0}}); }, "Unordered direct timeline accepted");
 }
+void portable_contract(const std::filesystem::path &directory) {
+    const auto root = directory / "Portable Game";
+    std::filesystem::create_directories(root);
+    require(eb::portable_directory(root, false).empty() && std::filesystem::is_empty(root),
+            "Normal launch created portable files");
+    const auto folder = eb::portable_directory(root / "", true);
+    require(eb::native_path(folder + "display.cfg") == root / "portable" / "display.cfg" &&
+                std::filesystem::is_directory(root / "portable"), "Wrong portable data directory");
+    write_file(root / "portable.txt", "");
+    require(eb::portable_directory(root, false) == folder &&
+            eb::portable_directory(root / "Game.app/Contents/Resources/", false) == folder,
+            "Portable marker missing or data placed in the signed bundle");
+    rejects([] { eb::portable_directory({}, true); }, "Missing base path redirected portable data");
+    write_file(root / "portable" / "portable", "occupied");
+    rejects([&] { eb::portable_directory(root / "portable", true); }, "Portable path silently fell back");
+}
 void storage_contract(const std::filesystem::path &directory) {
     const auto path = directory / std::filesystem::path(u8"セーブ.srm");
     std::array<std::uint8_t, 8192> battery{}, restored{};
@@ -358,6 +378,7 @@ int main() {
         sixteen_ten_contract(directory.path);
         macbook_contract(directory.path);
         replay_contract(directory.path);
+        portable_contract(directory.path);
         storage_contract(directory.path);
         audio_contract(directory.path);
         std::cout << "PASS " << checks << " desktop support contracts\n";

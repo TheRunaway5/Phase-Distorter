@@ -8,6 +8,7 @@
 namespace eb {
 class Spc700AudioCpu;
 class SnapshotArchive;
+class MsuAudio;
 // Owns the audio synthesis engine and its pending interleaved stereo samples.
 // It shares SPC RAM rather than copying it: sample decoding and echo writes
 // must observe the same bytes as the source-translated sound driver.
@@ -27,6 +28,9 @@ public:
     // take_stereo_samples transfers all queued signed 16-bit L,R sample pairs.
     void advance_audio_clocks(unsigned audio_clocks);
     std::vector<std::int16_t> take_stereo_samples();
+    // Optional host reader must outlive this binding.
+    void set_msu_audio(MsuAudio *player);
+    MsuAudio *msu_audio() const;
     std::uint64_t generated_stereo_frame_count() const { return generated_stereo_frames_; }
     void snapshot_io(SnapshotArchive &archive);
 

@@ -45,6 +45,7 @@ public:
     void source_advance_sound_queue();
     void advance_master_clocks(unsigned);
     std::vector<std::int16_t> take_samples();
+    void set_msu_audio(class MsuAudio *player);
     std::uint64_t master_clocks() const noexcept;
     std::uint64_t instructions() const noexcept;
     std::uint64_t sample_frames() const noexcept;

@@ -30,6 +30,7 @@ public:
                                 bool direct_rendering = true);
     void observe_completed_frames(FrameObserver);
     std::vector<std::int16_t> take_audio_samples();
+    void set_msu_audio(class MsuAudio *player);
     std::span<const std::uint8_t> save_memory() const;
     SessionDiagnostics diagnostics(bool include_details = false) const;
 private:

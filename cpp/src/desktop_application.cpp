@@ -34,12 +34,15 @@ constexpr int height = DisplaySettings::native_height;
 int run_session(LaunchOptions options, std::optional<PendingGameSwitch> &next) {
     try {
         SDL_SetMainReady();
-        char *directory = SDL_GetPrefPath("ebsrc", "EarthBoundCpp");
-        if (!directory)
-            throw std::runtime_error(std::string("Cannot find application data directory: ") +
-                                     SDL_GetError());
-        const std::string preferences(directory);
-        SDL_free(directory);
+        using SdlPath = std::unique_ptr<char, decltype(&SDL_free)>;
+        const SdlPath base(SDL_GetBasePath(), SDL_free);
+        std::string preferences = portable_directory(native_path(base ? base.get() : ""), options.portable);
+        if (preferences.empty()) {
+            const SdlPath directory(SDL_GetPrefPath("ebsrc", "EarthBoundCpp"), SDL_free);
+            if (!directory)
+                throw std::runtime_error(std::string("Cannot find application data directory: ") + SDL_GetError());
+            preferences = directory.get();
+        }
         // Desktop runs remember preferences by default; deterministic headless
         // runs only read/write them when an explicit config path was supplied.
         if (!options.headless && !options.no_config && options.config.empty())

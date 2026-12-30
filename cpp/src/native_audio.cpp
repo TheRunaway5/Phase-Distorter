@@ -209,6 +209,7 @@ void NativeAudio::source_advance_sound_queue() {
 }
 void NativeAudio::advance_master_clocks(unsigned clocks) { state_->check(); state_->advance(clocks); }
 std::vector<std::int16_t> NativeAudio::take_samples() { return state_->dsp.take_stereo_samples(); }
+void NativeAudio::set_msu_audio(MsuAudio *player) { state_->dsp.set_msu_audio(player); }
 std::uint64_t NativeAudio::master_clocks() const noexcept { return state_->clocks; }
 std::uint64_t NativeAudio::instructions() const noexcept { return state_->cpu.instruction_count; }
 std::uint64_t NativeAudio::sample_frames() const noexcept { return state_->dsp.generated_stereo_frame_count(); }

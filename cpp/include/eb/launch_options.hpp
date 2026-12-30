@@ -18,6 +18,7 @@ struct LaunchOptions {
     bool debug = false;
     bool no_config = false;
     bool import_only = false;
+    bool portable = false;
     // A menu-selected game uses its own default cache, regardless of an initial
     // custom --assets path or environment override. These are internal options.
     bool default_assets_only = false;
@@ -50,6 +51,7 @@ struct LaunchOptions {
     std::string assets;
     std::string import_rom;
     std::string config;
+    std::string msu_dir;
 };
 
 struct PendingGameSwitch {

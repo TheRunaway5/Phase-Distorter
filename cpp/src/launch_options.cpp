@@ -75,6 +75,8 @@ LaunchOptions parse_options(int argc, char **argv) {
                          "  --gl-screenshot FILE  Read back the final OpenGL image as PPM\n"
                          "  --save FILE        Load and save the 8 KiB battery RAM file\n"
                          "  --no-save          Disable automatic desktop save persistence\n"
+                         "  --portable         Store game data in portable/ beside the application\n"
+                         "  --msu-dir PATH     Use local MSU-1 PCM tracks when available\n"
                          "  --wav FILE         Record DSP output as 32 kHz stereo PCM WAV\n"
                          "  --no-audio         Disable the playback device (DSP still runs)\n"
                          "  --scale N          Initial window pixel scale, 1 through 8\n"
@@ -159,7 +161,12 @@ LaunchOptions parse_options(int argc, char **argv) {
             options.audio = false;
         else if (arg == "--no-save")
             options.no_save = true;
-        else if (arg == "--debug")
+        else if (arg == "--portable")
+            options.portable = true;
+        else if (arg == "--msu-dir") {
+            options.msu_dir = next();
+            if (options.msu_dir.empty()) throw std::runtime_error("--msu-dir requires a directory");
+        } else if (arg == "--debug")
             options.debug = true;
         else if (arg == "--no-config")
             options.no_config = true;

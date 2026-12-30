@@ -2,6 +2,7 @@
 #include "eb/game_session.hpp"
 #include "eb/native_session.hpp"
 #include "eb/launch_options.hpp"
+#include "eb/msu_audio.hpp"
 #include "eb/session_storage.hpp"
 #include <array>
 #include <stdexcept>
@@ -11,6 +12,7 @@ namespace eb {
 // Desktop-only choice of actual session implementations. The native branch
 // has its own gameplay owners; it never constructs the compatibility machine.
 class DesktopSession {
+    std::unique_ptr<MsuAudio> msu_;
     std::unique_ptr<GameSession> compatibility_;
     std::unique_ptr<NativeSession> native_;
 public:
@@ -28,6 +30,11 @@ public:
                 compatibility_->enable_native_sprite_runtime();
             }
             if(!options.save.empty()) load_save(options.save,compatibility_->save_memory());
+        }
+        if (!options.msu_dir.empty()) {
+            msu_ = std::make_unique<MsuAudio>(native_path(options.msu_dir));
+            if (native_) native_->set_msu_audio(msu_.get());
+            else compatibility_->set_msu_audio(msu_.get());
         }
     }
     bool native() const noexcept { return bool(native_); }

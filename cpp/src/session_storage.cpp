@@ -28,6 +28,27 @@ const char *game_basename(eb::GameVersion version) {
     return version == eb::GameVersion::JP ? "mother2" : "earthbound";
 }
 
+std::string portable_directory(std::filesystem::path application_dir, bool requested) {
+    if (application_dir.empty()) {
+        if (requested) throw std::runtime_error("Cannot locate application folder for --portable");
+        return {};
+    }
+    // SDL_GetBasePath ends with a separator. On macOS keep user data
+    // outside the signed app bundle, including SDL's Resources default.
+    if (!application_dir.has_filename()) application_dir = application_dir.parent_path();
+    const auto contents = application_dir.parent_path();
+    if ((application_dir.filename() == "Resources" || application_dir.filename() == "MacOS") &&
+        contents.filename() == "Contents" && contents.parent_path().extension() == ".app")
+        application_dir = contents.parent_path().parent_path();
+    std::error_code ec;
+    if (!requested && !std::filesystem::is_regular_file(application_dir / "portable.txt", ec))
+        return {};
+    const auto data = application_dir / "portable";
+    std::filesystem::create_directories(data);
+    const auto path = (data / "").u8string();
+    return {path.begin(), path.end()};
+}
+
 void load_save(const std::string &path, std::span<std::uint8_t> save_ram) {
     // SRAM is a raw fixed-size hardware image; missing means a fresh cartridge,
     // while a wrong-sized file is an error rather than a partially loaded save.
