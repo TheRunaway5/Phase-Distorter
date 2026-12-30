@@ -12,6 +12,8 @@ Choose the ZIP for your platform. The combined launcher ZIP contains all three.
 - Checked that the first-floor Twoson department store clerks stay loaded when
   walking away and returning, including the 16:10 layout. The original Steam
   Deck report still needs confirmation on that hardware.
+- Fixed a Linux crash in the experimental Native Continue status screen.
+  Equipment and PSI menus now use the same corrected title handling.
 - Improved frame spacing at 120 FPS after a slow game update. Game and audio
   clocks keep their original rates. Heavy scenes can still cause spikes.
 

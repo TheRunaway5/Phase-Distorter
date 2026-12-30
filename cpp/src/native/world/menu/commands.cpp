@@ -80,6 +80,13 @@ Commands::Operation::Execution::Routine Commands::Operation::Execution::window(d
     while(op->advance()!=dialogue::OutputProgress::Complete){co_await effect(*op->effect());op->respond();}
     co_return op->succeeded();
 }
+Commands::Operation::Execution::Routine Commands::Operation::Execution::window_title(
+    dialogue::WindowId id, std::span<const std::uint8_t> bytes, unsigned length) {
+    // Construct the owning vector outside the co_await expression. GCC 12
+    // can destroy a nested aggregate temporary twice across suspension.
+    dialogue::WindowCommand heading{dialogue::WindowAction::Title, id, {bytes.begin(), bytes.end()}, length};
+    return window(std::move(heading));
+}
 Commands::Operation::Execution::Routine Commands::Operation::Execution::print() {
     auto op=callback_parent?owner.menus.begin_print({},*callback_parent):owner.menus.begin_print({});
     while(op->advance()!=dialogue::OutputProgress::Complete){co_await effect(*op->effect());op->respond();}

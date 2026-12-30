@@ -5,6 +5,7 @@
 #include "eb/native/dialogue/substitutions.hpp"
 #include "eb/native/dialogue/inventory.hpp"
 #include <coroutine>
+#include <span>
 #include <exception>
 #include <utility>
 #include <functional>
@@ -87,6 +88,7 @@ struct Commands::Operation::Execution {
     bool jp() const noexcept{return owner.party.version()==GameVersion::JP;}
     Routine run();Routine main();Routine command_text();Routine cleanup(bool wait_fade);Routine tick(story::TickKind);
     Routine sound(unsigned);Routine window(dialogue::WindowCommand);
+    Routine window_title(dialogue::WindowId id, std::span<const std::uint8_t> bytes, unsigned length);
     Routine fixed(unsigned);
     Routine effect(const dialogue::MenuPrintEffect &);Routine print();Routine select();
     Routine interact(npcs::InteractionAction,bool fallback_to_check=false);

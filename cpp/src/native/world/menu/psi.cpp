@@ -35,7 +35,7 @@ Commands::Operation::Execution::Routine Commands::Operation::Execution::psi_disp
     if(!jp())co_await window_tick_without_instant();
     if(o.party.controlled_count!=1)w.set_pagination(dialogue::WindowId{1},w.pagination_frame());
     const auto name=o.party.display_name(who);
-    co_await window({dialogue::WindowAction::Title,dialogue::WindowId{1},{name.begin(),name.end()},unsigned(name.size())});
+    co_await window_title(dialogue::WindowId{1}, name, unsigned(name.size()));
     co_await psi_list(who,1,15);co_return 0;
 }
 Commands::Operation::Execution::Routine Commands::Operation::Execution::psi_help(unsigned id) {
@@ -77,7 +77,7 @@ Commands::Operation::Execution::Routine Commands::Operation::Execution::teleport
     co_await target_prompt(2);w.save_text_context();
     co_await window({dialogue::WindowAction::Open,dialogue::WindowId{5},{},0});
     const auto title=o.content->teleport_title();
-    co_await window({dialogue::WindowAction::Title,dialogue::WindowId{5},{title.begin(),title.end()},3});
+    co_await window_title(dialogue::WindowId{5}, title, 3);
     for(unsigned id=1;id<17;++id){
         const auto &d=o.content->teleport_destination(id);if(d.name.front()==0)break;
         if(!w.state().flag(d.event_flag))continue;
