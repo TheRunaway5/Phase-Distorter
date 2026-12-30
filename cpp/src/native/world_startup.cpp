@@ -1,3 +1,4 @@
+#include "eb/native/party/name_inputs.hpp"
 #include "eb/native/world_startup.hpp"
 #include "eb/native/party/condition.hpp"
 #include "eb/native/dialogue/window_buffer.hpp"
@@ -442,20 +443,8 @@ dialogue::Progress WorldStartup::Operation::advance(unsigned budget) {
         break;
       case WorldStartupStage::PrepareWindowGraphics: {
         require(o.windows.uses(*s.owner.graphics_), "Startup lost its window artwork owner");
-        std::array<std::vector<std::uint8_t>, 4> runs;
-        dialogue::PartyNameInputs names;
-        for (unsigned i = 0; i < 4; ++i) {
-          const auto name = o.party.name_field(i + 1);
-          runs[i].assign(name.begin(), name.end());
-          if (o.party.version() == GameVersion::US &&
-              std::find(runs[i].begin(), runs[i].end(), 0) == runs[i].end()) {
-            const auto &c = o.party.character(i + 1);
-            runs[i].push_back(c.level);
-            for (unsigned byte = 0; byte < 4; ++byte)
-              runs[i].push_back(std::uint8_t(c.experience >> (byte * 8)));
-          }
-          names.names[i] = runs[i];
-        }
+        const party::PartyNameSnapshot snapshot(o.party);
+        const auto names = snapshot.inputs();
         if(s.owner.scratch_)
           dialogue::prepare_window_buffer(*s.owner.graphics_,s.owner.scratch_->bytes,names,o.clock.flavor);
         else s.owner.graphics_->prepare(names, o.clock.flavor);

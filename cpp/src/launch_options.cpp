@@ -1,5 +1,6 @@
 #include "eb/launch_options.hpp"
 #include "eb/input_replay.hpp"
+#include <algorithm>
 #include <cmath>
 #include <cstdlib>
 #include <iostream>
@@ -76,6 +77,7 @@ LaunchOptions parse_options(int argc, char **argv) {
                          "  --save FILE        Load and save the 8 KiB battery RAM file\n"
                          "  --no-save          Disable automatic desktop save persistence\n"
                          "  --portable         Store game data in portable/ beside the application\n"
+                         "  --party-name N:NAME  US display name for party member 1..4 (1..6 letters)\n"
                          "  --msu-dir PATH     Use local MSU-1 PCM tracks when available\n"
                          "  --wav FILE         Record DSP output as 32 kHz stereo PCM WAV\n"
                          "  --no-audio         Disable the playback device (DSP still runs)\n"
@@ -166,6 +168,13 @@ LaunchOptions parse_options(int argc, char **argv) {
         else if (arg == "--msu-dir") {
             options.msu_dir = next();
             if (options.msu_dir.empty()) throw std::runtime_error("--msu-dir requires a directory");
+        } else if (arg == "--party-name") {
+            const auto value = next();
+            const auto letter = [](char c) { return (c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z'); };
+            if (value.size() < 3 || value.size() > 8 || value[0] < '1' || value[0] > '4' ||
+                value[1] != ':' || !std::all_of(value.begin() + 2, value.end(), letter))
+                throw std::runtime_error("--party-name requires 1..4 and 1..6 ASCII letters, e.g. 1:George");
+            options.party_names[value[0] - '1'] = value.substr(2);
         } else if (arg == "--debug")
             options.debug = true;
         else if (arg == "--no-config")

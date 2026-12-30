@@ -122,6 +122,17 @@ void raw_names(eb::GameVersion version) {
         check(values.read_string({test.key,0}).back() == 0,"Substitution callback retained a stale string");
         rejects([&]{values.read_string({test.key,1});},"Global name accepted a character index");
     }
+    if (version == eb::GameVersion::US) {
+        const StatKey party_key{StatField::CharacterName, 1};
+        const auto raw = state.name_field(2);
+        state.set_party_names({"", "George"});
+        check(values.display_name(party_key).size() == 6 && values.display_name(party_key)[5] == 0x95,
+              "Live dialogue formatting missed the sixth display letter");
+        check(values.read_string(party_key).data() == raw.data() && values.read_string(party_key).size() == 5,
+              "Display alias changed the script's raw byte queries");
+        state.set_party_names({});
+        check(values.display_name(party_key).data() == raw.data(), "Cleared display alias remained active");
+    }
     rejects([&]{state.name_field(static_cast<NameField>(99));},"Invalid raw name selector accepted");
     rejects([&]{values.read_string({StatField::CharacterName,4});},"Zero-based substitution index escaped chosen four");
     rejects([&]{values.read_string({StatField::MoneyCarried,0});},"Numeric key fabricated a name");

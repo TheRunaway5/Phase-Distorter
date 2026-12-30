@@ -1,6 +1,7 @@
 #pragma once
 
 #include "eb/game_version.hpp"
+#include "eb/party_names.hpp"
 #include <array>
 #include <cstdint>
 #include <span>
@@ -67,6 +68,12 @@ class State {
     const Character& character(unsigned one_based_character) const;
     std::span<std::uint8_t> name_field(unsigned one_based_character);
     std::span<const std::uint8_t> name_field(unsigned one_based_character) const;
+    // Display only. Save import/export and game logic use the raw name_field.
+    void set_party_names(const PartyNames::Options& names) { display_names_ = PartyNames(version_, names); }
+    std::span<const std::uint8_t> display_name(unsigned id) const {
+        const auto alias = display_names_.alias(id);
+        return alias.empty() ? name_field(id) : alias;
+    }
     std::span<std::uint8_t> name_field(NameField);
     std::span<const std::uint8_t> name_field(NameField) const;
 
@@ -95,6 +102,7 @@ class State {
     friend class story::SourceMeterStatus;
     const void *source_meter_lease_{};
     GameVersion version_;
+    PartyNames display_names_{};
     std::array<Character, character_count> characters_{};
     std::array<std::array<std::uint8_t, 5>, character_count> character_names_{};
     std::array<std::uint8_t, 12> mother2_player_name_{}, favourite_thing_{};

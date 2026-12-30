@@ -185,7 +185,7 @@ void MeterWindows::draw(unsigned phase) {
         set(x, 7, option + 0xa005);
     }
     const unsigned member = e.party.party_order[phase];
-    const auto name = e.party.name_field(member);
+    const auto name = e.party.display_name(member);
     unsigned name_columns = 4;
     if (e.party.version() == GameVersion::US) {
         unsigned length = 0;

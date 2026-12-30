@@ -74,6 +74,7 @@ std::span<const std::uint8_t> string(const State& state, StatKey key) {
 } // namespace
 dialogue::SubstitutionValues dialogue_values(const State& state) {
     return {[&state](StatKey key) { return number(state, key); },
-            [&state](StatKey key) { return string(state, key); }};
+            [&state](StatKey key) { return string(state, key); },
+            [&state](StatKey key) { return state.display_name(chosen_character(key)); }};
 }
 } // namespace eb::native::party

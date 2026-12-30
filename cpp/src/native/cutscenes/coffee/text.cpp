@@ -1,4 +1,5 @@
 #include "eb/native/cutscenes/coffee/text.hpp"
+#include "eb/party_names.hpp"
 #include <algorithm>
 #include <stdexcept>
 namespace eb::native::cutscenes::coffee {
@@ -65,7 +66,8 @@ void Text::glyph(std::uint16_t encoded) {
   dirty_high=std::max(dirty_high,std::uint16_t(destination));x=std::uint16_t(x+12);
 }
 void Text::name(std::span<const std::uint8_t> name_bytes) {
-  const unsigned limit=version()==GameVersion::JP?4:5;
+  // The original US field spans five bytes. Only a host alias supplies six.
+  const unsigned limit=version()==GameVersion::JP?4:PartyNames::width;
   for(unsigned i=0;i<std::min(limit,unsigned(name_bytes.size()));++i) {
     const auto value=name_bytes[i];if(version()==GameVersion::JP?value==0:value<=79)break;
     glyph(version()==GameVersion::JP?resources_.name_glyph(value):value);

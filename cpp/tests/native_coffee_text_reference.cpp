@@ -1,5 +1,6 @@
 // Complete original flyover helpers, with no callee completion interception.
 #include "eb/native/cutscenes/coffee/text.hpp"
+#include "../src/party_name_display.hpp"
 #include "generated_assets.hpp"
 #include "native_encounter_source_fixture.hpp"
 #include <algorithm>
@@ -53,6 +54,24 @@ void run(const eb::GameAssets &assets) {
     text.initialize();text.x=std::uint16_t(shift);text.pixel_offset=std::uint16_t(shift);seed(source,text);
     std::copy(name.begin(),name.end(),source.bus->work_ram.begin()+(source.jp?0x9c7f:0x99ce));
     source.call(source.jp?0xc47169:0xc49cc3,1,12);text.name(name);compare(source,text);++cases;
+  }
+  if(!source.jp) {
+    const eb::PartyNames aliases(assets.version,{"George"});
+    for(unsigned shift=0;shift<8;++shift) {
+      text.initialize();text.pixel_offset=std::uint16_t(shift);seed(source,text);
+      // The original name helper stops at five. Use the original single-glyph
+      // helper for all six characters and compare the entire flyover backing.
+      for(auto glyph:aliases.alias(1))source.call(0xc49d16,glyph,0,12);
+      text.name(aliases.alias(1));compare(source,text);++cases;
+      // Run the compatibility name helper at the same shift and compare
+      // with the independent six-glyph rendering above.
+      Text blank(resources);
+      blank.initialize();blank.pixel_offset=std::uint16_t(shift);seed(source,blank);
+      const eb::PartyNameDisplay display(aliases);
+      source.observer=[&](auto &s){display.before_step(s.cpu,*s.bus);};
+      source.call(0xc49cc3,1,12);source.observer={};
+      compare(source,text);++cases;
+    }
   }
   for(unsigned row=0;row<32;++row) {
     text.initialize();text.screen_offset=std::uint16_t(row);text.y=source.jp?6:0;

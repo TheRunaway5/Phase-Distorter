@@ -15,6 +15,8 @@ using TextReader = std::function<std::span<const std::uint8_t>()>;
 struct SubstitutionValues {
     std::function<std::uint32_t(StatKey)> read_number;
     std::function<std::span<const std::uint8_t>(StatKey)> read_string;
+    // Presentation only. stat_letter and other script queries read raw fields.
+    std::function<std::span<const std::uint8_t>(StatKey)> display_name{};
 };
 enum class SubstitutionAction {
     String, WrappedString, WordSplitString, Number, Money, Character, Attributes,

@@ -117,7 +117,7 @@ GrowthProgress VisibleCharacterGrowth::Operation::advance() {
       message(GrowthMessage::Level, c.level);
       request_->prompt_mode = 1;
       GrowthTargetName name;
-      const auto field = owner_.party_.name_field(character_);
+      const auto field = owner_.party_.display_name(character_);
       name.length = field.size();
       std::copy(field.begin(), field.end(), name.bytes.begin());
       name.clear_enemy_id = owner_.party_.version() == GameVersion::US;

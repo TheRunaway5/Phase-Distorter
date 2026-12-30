@@ -332,6 +332,7 @@ int run_application(int argc, char **argv) {
             options.start_fullscreen = next->fullscreen;
             options.assets.clear();
             options.import_rom.clear();
+            options.party_names = {};
             options.save.clear();
             options.debug = false;
             // Replay/capture files belong to the original session; do not

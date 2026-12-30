@@ -1,5 +1,6 @@
 // Complete original regional Cast text helpers, without callee interception.
 #include "native_encounter_source_fixture.hpp"
+#include "../src/party_name_display.hpp"
 #include "generated_assets.hpp"
 #include "eb/native/cutscenes/cast/text.hpp"
 #include "eb/native/action_bindings.hpp"
@@ -96,6 +97,46 @@ void one(const eb::GameAssets &assets) {
     source.call(source.jp?0xc0a664:0xc0a685,previous,0,0);
     check(native.handled&&native.value==source.cpu.accumulator&&context.movement_speed==source.word(source.jp?0x2f30:0x2b32)&&
       context.movement_speed==0x180,"Inline movement speed depends on its incoming temporary");++cases;
+  }
+  if(!source.jp) {
+    // Inspect the input to the complete compatibility renderer, including
+    // the original pet and three names with guardian suffixes.
+    const eb::PartyNames names(assets.version,{"George","Claire","Robert","Tobias"});
+    const eb::PartyNameDisplay display(names);
+    constexpr std::array<unsigned,8> members{1,2,3,4,0,2,2,4};
+    unsigned rendered=0;
+    source.observer=[&](Source &s){
+      display.before_step(s.cpu,*s.bus);
+      if(s.cpu.program_counter!=0xc4e583)return;
+      const unsigned member=members.at(rendered++);
+      const auto expected=member?names.alias(member):std::span<const std::uint8_t>(pet);
+      check(std::equal(expected.begin(),expected.end(),s.bus->work_ram.begin()+s.cpu.accumulator),
+            "Cast renderer lost a party alias or replaced the pet");
+    };
+    source.call(0xc4e7ae);source.observer={};
+    check(rendered==members.size(),"Cast skipped a dynamic name");
+    // Six of the widest letters exactly fill the US party name's 48 pixels
+    // with normal padding. Check each party slot and the derived family names.
+    party.set_party_names({"WWWWW","WWWWW","WWWWW","WWWWW"});
+    text.prepare_graphics(raster,cursor,1);
+    const auto baseline=scratch.bytes;
+    party.set_party_names({"WWWWWW","WWWWWW","WWWWWW","WWWWWW"});
+    text.prepare_graphics(raster,cursor,1);
+    const auto changed=[&](unsigned tile,unsigned columns) {
+      for(unsigned i=tile;i<tile+columns;++i) {
+        const unsigned at=((i&15)+((i&0x3f0)<<1))*16;
+        for(unsigned row:{at,at+256})
+          if(!std::equal(baseline.begin()+row,baseline.begin()+row+16,scratch.bytes.begin()+row))return true;
+      }
+      return false;
+    };
+    for(unsigned i=0;i<4;++i)
+      check(changed(resources.party_tile(i),6),"Cast omitted a sixth party letter");
+    for(unsigned id:{12u,13u,36u}) {
+      const auto format=resources.format(id);
+      check(changed(format.tile,format.columns),"Cast omitted a sixth letter in a guardian name");
+    }
+    check(!changed(448,6),"Cast party aliases changed the pet name");++cases;
   }
   std::cout<<(source.jp?"JP":"US")<<" Cast text complete helpers checks="<<checks<<" commands="<<commands<<'\n';
 }

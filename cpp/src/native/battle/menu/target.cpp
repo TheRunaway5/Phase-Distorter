@@ -245,7 +245,7 @@ CommandMenu::Operation::Execution::ally_target(unsigned user) {
   co_await window({dialogue::WindowAction::Open, id, {}, 0});
   for (unsigned i = 0; i < n; ++i) {
     const auto c = owner.party.party_order.at(i);
-    auto name = owner.party.name_field(c);
+    auto name = owner.party.display_name(c);
     owner.model.append_value(name, {}, c, std::uint16_t(i * 6), 0, false);
   }
   co_await print();

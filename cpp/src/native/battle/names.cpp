@@ -56,7 +56,7 @@ Names::Publication Names::prepare(dialogue::PreparedName side, unsigned slot, st
         };
         // COPY_ENEMY_NAME counts source bytes, not expanded characters. Every
         // placeholder copies the actual first party field up to its first NUL.
-        const auto first_name = party_.name_field(1);
+        const auto first_name = party_.display_name(1);
         for (auto byte : resources_.enemy_name(b.id)) {
             if (!byte) break;
             if (byte == (us ? 0xac : 0x3e)) {
@@ -93,7 +93,7 @@ Names::Publication Names::prepare(dialogue::PreparedName side, unsigned slot, st
     } else if (b.id <= 4) {
         // The ID is only the guard. The raw row byte selects the party record;
         // source zero IDs can still take this branch with a valid row.
-        const auto name = party_.name_field(unsigned(b.row) + 1);
+        const auto name = party_.display_name(unsigned(b.row) + 1);
         result.count = unsigned(name.size());
         std::copy(name.begin(), name.end(), result.bytes.begin());
         result.copied = true;
@@ -119,7 +119,7 @@ void Names::fix_menu_name(unsigned slot) {
     for(auto value:resources_.enemy_name(b.id)) {
         if(!value)break;
         if(value==(us?0xac:0x3e)) {
-            for(auto letter:party_.name_field(1)){if(!letter)break;write(end++,letter);}
+            for(auto letter:party_.display_name(1)){if(!letter)break;write(end++,letter);}
         }else write(end++,value);
     }
     write(end,0);

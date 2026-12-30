@@ -62,6 +62,33 @@ void us() {
     check(early_zero.inputs().names[1][52] == 52,
           "Embedded terminator discarded retained suffix from the captured source fields");
 }
+void display_names() {
+    State state(eb::GameVersion::US); seed(state);
+    state.set_party_names({"George", "", "Ab", "WXYZab"});
+    const PartyNameSnapshot capture(state);
+    const auto inputs = capture.inputs();
+    const std::array<std::uint8_t, 7> george{0x77, 0x95, 0x9f, 0xa2, 0x97, 0x95, 0};
+    check(std::equal(george.begin(), george.end(), inputs.names[0].begin()) &&
+          inputs.compact == std::array<bool, 4>{true, false, false, true},
+          "Alias did not produce an independently terminated six-letter meter run");
+    check(inputs.names[2][2] == 0 && inputs.names[1][5] == 5 && state.display_name(5).size() == 5,
+          "Unselected character, guest or short display name was modified");
+    check(state.name_field(1)[0] == 0x62 && state.name_field(1).size() == 5 &&
+          state.character(1).level == 5 && state.character(1).experience == 0x09080706,
+          "Alias modified the character record");
+    for (auto invalid : {"7", "TooLong", "A B"}) {
+        bool rejected = false;
+        try { state.set_party_names({invalid}); } catch (const std::invalid_argument&) { rejected = true; }
+        check(rejected && state.display_name(1)[5] == george[5], "Invalid alias changed existing names");
+    }
+    state.set_party_names({});
+    check(state.display_name(1).size() == 5 && state.display_name(1)[0] == 0x62,
+          "Clearing aliases did not restore the underlying name");
+    State mother2(eb::GameVersion::JP);
+    bool rejected = false;
+    try { mother2.set_party_names({"George"}); } catch (const std::invalid_argument&) { rejected = true; }
+    check(rejected && mother2.display_name(1).size() == 4, "JP accepted US display names");
+}
 void jp() {
     State state(eb::GameVersion::JP); seed(state);
     state.name_field(1)[1] = 0;
@@ -77,7 +104,7 @@ void jp() {
 }
 int main() {
     try {
-        us(); jp();
+        us(); jp(); display_names();
         std::cout << "PASS native party name input: " << checks << " checks\n";
     } catch (const std::exception& error) { std::cerr << error.what() << '\n'; return 1; }
 }

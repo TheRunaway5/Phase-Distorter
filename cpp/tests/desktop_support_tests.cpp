@@ -69,9 +69,11 @@ eb::LaunchOptions options(std::vector<std::string> arguments) {
 }
 void option_contract() {
     const auto defaults = options({});
-    const auto mods = options({"--portable", "--msu-dir", "My tracks"});
-    require(!defaults.portable && defaults.msu_dir.empty() &&
-                mods.portable && mods.msu_dir == "My tracks", "Optional content flags changed");
+    const auto mods = options({"--portable", "--party-name", "1:George", "--party-name", "4:Poo",
+                               "--msu-dir", "My tracks"});
+    require(!defaults.portable && defaults.msu_dir.empty() && defaults.party_names[0].empty() &&
+                mods.portable && mods.party_names[0] == "George" && mods.party_names[3] == "Poo" &&
+                mods.party_names[1].empty() && mods.msu_dir == "My tracks", "Optional content flags changed");
     require(!defaults.headless && defaults.vsync && defaults.audio && !defaults.replay_only &&
                 defaults.scale == 3 && defaults.display.frame_limit == 60 &&
                 defaults.display.interpolate_frames && defaults.display.direct_rendering &&
@@ -117,7 +119,8 @@ void option_contract() {
              {"--save", "game.srm", "--no-save"},
              {"--config", "display.cfg", "--no-config"},
              {"--import-only"},
-             {"--msu-dir", ""},
+             {"--party-name", "0:Bob"}, {"--party-name", "5:Bob"}, {"--party-name", "1:TooLong"},
+             {"--party-name", "2:"}, {"--party-name", "1:X1"}, {"--party-name", "1Bob"}, {"--msu-dir", ""},
              {"--frames"},
              {"--frames", "-1"},
              {"--steps", "12oops"},

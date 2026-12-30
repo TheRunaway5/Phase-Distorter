@@ -1,6 +1,7 @@
 #pragma once
 
 #include "eb/game_version.hpp"
+#include "eb/party_names.hpp"
 #include "eb/session_diagnostics.hpp"
 #include "eb/logical_clock_policy.hpp"
 #include "eb/presentation_frame.hpp"
@@ -24,6 +25,7 @@ class GameSession {
     GameSession(std::span<const std::uint8_t> cartridge, GameVersion version,
                 bool enhanced_gameplay_timing = true);
     ~GameSession();
+    void set_party_names(const PartyNames::Options&);
     GameSession(const GameSession &) = delete;
     GameSession &operator=(const GameSession &) = delete;
 

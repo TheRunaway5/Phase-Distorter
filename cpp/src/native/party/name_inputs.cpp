@@ -9,9 +9,13 @@ PartyNameSnapshot::PartyNameSnapshot(const State& state)
     : extent_(state.version() == GameVersion::JP ? 4u : 53u) {
     for (unsigned i = 0; i < bytes_.size(); ++i) {
         auto& bytes = bytes_[i];
-        const auto name = state.name_field(i + 1);
+        const auto name = state.display_name(i + 1);
         std::copy(name.begin(), name.end(), bytes.begin());
         if (state.version() == GameVersion::JP) continue;
+        if (name.size() == PartyNames::width) {
+            compact_[i] = name.back() != 0;
+            continue; // The display buffer terminates independently of character stats.
+        }
         const auto& c = state.character(i + 1);
         unsigned offset = unsigned(name.size());
         const auto put = [&](std::uint32_t value, unsigned size) {
@@ -30,6 +34,7 @@ PartyNameSnapshot::PartyNameSnapshot(const State& state)
 }
 dialogue::PartyNameInputs PartyNameSnapshot::inputs() const & {
     dialogue::PartyNameInputs result;
+    result.compact = compact_;
     for (unsigned i = 0; i < bytes_.size(); ++i)
         result.names[i] = std::span<const std::uint8_t>(bytes_[i]).first(extent_);
     return result;

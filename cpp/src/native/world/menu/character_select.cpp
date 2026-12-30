@@ -11,7 +11,7 @@ Commands::Operation::Execution::Routine Commands::Operation::Execution::characte
         const unsigned id=o.party.controlled_count==1?0x33:0x27+o.party.controlled_count;
         co_await window({dialogue::WindowAction::Open,dialogue::WindowId{id},{},0});
         for(unsigned index=0;index<o.party.controlled_count;++index) {
-            const auto who=o.party.party_order.at(index);auto name=o.party.name_field(who);
+            const auto who=o.party.party_order.at(index);auto name=o.party.display_name(who);
             std::vector<std::uint8_t> label(name.begin(),name.end());label.push_back(0);
             o.model.append_value(label,{},who,std::uint16_t(index*6),0,false);
         }

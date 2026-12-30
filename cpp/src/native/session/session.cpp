@@ -74,6 +74,9 @@ NativeSession::State::~State() {
 NativeSession::NativeSession(std::span<const std::uint8_t> image,GameVersion version,
     std::span<const std::uint8_t> save,unsigned slot):state_(std::make_unique<State>(image,version,save,slot)) {}
 NativeSession::~NativeSession()=default;
+void NativeSession::set_party_names(const PartyNames::Options& names) {
+    state_->world.party.set_party_names(names);
+}
 std::uint64_t NativeSession::advance_frame(std::uint16_t buttons,std::uint64_t limit) {
     auto &s=*state_; s.require();
     s.world.peripherals.set_buttons(buttons);

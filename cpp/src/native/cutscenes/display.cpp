@@ -1,3 +1,4 @@
+#include "eb/native/party/name_inputs.hpp"
 #include "eb/native/cutscenes/display.hpp"
 #include "eb/native/dialogue/window_buffer.hpp"
 #include "eb/native/party/condition.hpp"
@@ -105,8 +106,9 @@ void Display::Operation::finish_blank() {
   else owner_.owners_.blank.finish();
 }
 void Display::Operation::prepare_windows() {
-  auto &o=owner_.owners_;dialogue::PartyNameInputs names;
-  for(unsigned member=0;member<4;++member)names.names[member]=o.party.name_field(member+1);
+  auto &o=owner_.owners_;
+  const party::PartyNameSnapshot snapshot(o.party);
+  const auto names=snapshot.inputs();
   const auto plan=owner_.version_==GameVersion::JP?dialogue::ArtworkPublication::All:dialogue::ArtworkPublication::CommonThenGenerated;
   if(parent_) {
     auto &conversation=o.runtime.dialogue_owner(*parent_);

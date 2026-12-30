@@ -47,11 +47,11 @@ void Text::prepare_graphics(std::span<std::uint8_t,1664> raster,RasterCursor &cu
   std::copy(resources_.header().begin(),resources_.header().end(),bytes.begin()+header);
   std::copy(resources_.names_graphics().begin(),resources_.names_graphics().end(),bytes.begin()+graphics);
   if(jp)return;
-  for(unsigned member=1;member<=4;++member)render_name(party_.name_field(member),6,resources_.party_tile(member-1),raster,cursor,padding);
+  for(unsigned member=1;member<=4;++member)render_name(party_.display_name(member),6,resources_.party_tile(member-1),raster,cursor,padding);
   render_name(party_.name_field(party::NameField::Pet),6,448,raster,cursor,padding);
   constexpr std::array<unsigned,3> ids{13,12,36},members{2,2,4};
   for(unsigned i=0;i<ids.size();++i){std::vector<std::uint8_t> name;
-    for(auto b:party_.name_field(members[i])){if(!b)break;name.push_back(b);}
+    for(auto b:party_.display_name(members[i])){if(!b)break;name.push_back(b);}
     const auto suffix=resources_.guardian(i);name.insert(name.end(),suffix.begin(),suffix.end());
     const auto format=resources_.format(ids[i]);render_name(name,format.columns,format.tile,raster,cursor,padding);}
 }
@@ -102,13 +102,13 @@ std::vector<battle::PsiTransfer> Text::name(unsigned id,unsigned column,unsigned
 }
 std::vector<battle::PsiTransfer> Text::party_name(unsigned id,unsigned column,unsigned row,std::uint16_t scroll) {
   require((id>=1&&id<=4)||id==7,"Cast party name is outside its authored member domain");unsigned count=6;
-  if(resources_.version()==GameVersion::JP){const auto name=id==7?party_.name_field(party::NameField::Pet):party_.name_field(id);count=prepare_bytes(name,column,unsigned(name.size()));}
+  if(resources_.version()==GameVersion::JP){const auto name=id==7?party_.name_field(party::NameField::Pet):party_.display_name(id);count=prepare_bytes(name,column,unsigned(name.size()));}
   else prepare_tiles(id==7?448:resources_.party_tile(id-1),column,count);
   return copy(column,row,count,scroll);
 }
 std::vector<battle::PsiTransfer> Text::variable_name(unsigned member,unsigned id,unsigned column,unsigned row,std::uint16_t scroll) {
   if(resources_.version()==GameVersion::US)return name(id,column,row,scroll);
-  require(member>=1&&member<=4,"Cast guardian name is outside its authored party domain");const auto name=party_.name_field(member);
+  require(member>=1&&member<=4,"Cast guardian name is outside its authored party domain");const auto name=party_.display_name(member);
   const unsigned first=prepare_bytes(name,column,unsigned(name.size())),second=prepare_bytes(resources_.name(id),column+first,32);return copy(column,row,first+second,scroll);
 }
 }

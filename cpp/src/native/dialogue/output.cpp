@@ -834,7 +834,7 @@ std::vector<std::array<std::uint8_t, 64>> TextOutput::compose_title(std::span<co
 }
 std::array<std::array<std::uint8_t, 128>, 16> TextOutput::compose_party_names(
     const WindowInitializationResources &resources,
-    const std::array<std::span<const std::uint8_t>, 4> &names, Owner owner) {
+    const std::array<std::span<const std::uint8_t>, 4> &names, const std::array<bool, 4> &compact, Owner owner) {
     auto &e = *execution_;
     e.require_owner(owner);
     e.idle();
@@ -862,7 +862,7 @@ std::array<std::array<std::uint8_t, 128>, 16> TextOutput::compose_party_names(
         e.published = false;
         for (auto character : runs[member]) {
             const auto &glyph = resources.battle_name_glyph(character);
-            e.compose(6, 16, false, [&](unsigned x, unsigned y) { return glyph.pixel(x, y); });
+            e.compose(compact[member] ? 5 : 6, 16, false, [&](unsigned x, unsigned y) { return glyph.pixel(x, y); });
         }
         for (unsigned column = 0; column < 4; ++column)
             result[member * 4 + column] = e.brush_history[column]->pixels;

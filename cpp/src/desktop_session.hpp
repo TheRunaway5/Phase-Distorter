@@ -23,8 +23,10 @@ public:
             std::array<std::uint8_t,0x2000> bytes{};
             load_save(options.save,bytes);
             native_=std::make_unique<NativeSession>(image,version,bytes,options.native_continue_slot);
+            native_->set_party_names(options.party_names);
         } else {
             compatibility_=std::make_unique<GameSession>(image,version,!options.original_timing);
+            compatibility_->set_party_names(options.party_names);
             if(!options.original_timing) {
                 compatibility_->set_logical_clock_policy(LogicalClockPolicy::ActorFrames);
                 compatibility_->enable_native_sprite_runtime();

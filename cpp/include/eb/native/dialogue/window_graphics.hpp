@@ -8,6 +8,8 @@ struct PartyNameInputs {
     // US runs include their source terminator and may extend beyond the name
     // field. JP reads exactly the first four bytes, including zero values.
     std::array<std::span<const std::uint8_t>, 4> names;
+    // Six-letter aliases need five-pixel advances to fit the four meter tiles.
+    std::array<bool, 4> compact{};
 };
 enum class ArtworkPublication { None, Common, GeneratedThenCommon, CommonThenGenerated, All };
 enum class ArtworkDelivery { Copy, Synchronized };

@@ -1,5 +1,6 @@
 #pragma once
 #include "eb/game_version.hpp"
+#include "eb/party_names.hpp"
 #include "eb/presentation_frame.hpp"
 #include "eb/session_diagnostics.hpp"
 #include <functional>
@@ -17,6 +18,7 @@ public:
     NativeSession(std::span<const std::uint8_t> image, GameVersion,
                   std::span<const std::uint8_t> save, unsigned slot);
     ~NativeSession();
+    void set_party_names(const PartyNames::Options&);
     NativeSession(const NativeSession&) = delete;
     NativeSession& operator=(const NativeSession&) = delete;
     // Finish one real physical boundary. Work yields and display sampling

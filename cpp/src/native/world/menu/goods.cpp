@@ -121,10 +121,10 @@ Commands::Operation::Execution::Routine Commands::Operation::Execution::use_item
     co_await window({dialogue::WindowAction::Close,dialogue::WindowId{3},{},0});
     co_await window({dialogue::WindowAction::Close,dialogue::WindowId{2},{},0});
     auto *prepared=w.prepared_message();if(!prepared)throw std::logic_error("World item use requires its shared prepared-message owner");
-    prepared->copy_name(dialogue::PreparedName::Attacker,o.party.name_field(who));prepared->set_item(item);
+    prepared->copy_name(dialogue::PreparedName::Attacker,o.party.display_name(who));prepared->set_item(item);
     co_await window({dialogue::WindowAction::Open,dialogue::WindowId{1},{},0});
     w.state().window().active.working=who;w.state().window().active.argument=position;
-    if(target!=0xff)prepared->copy_name(dialogue::PreparedName::Target,o.party.name_field(target));
+    if(target!=0xff)prepared->copy_name(dialogue::PreparedName::Target,o.party.display_name(target));
     if(description==dialogue::ReferenceKey{})description=o.content->use_text(0);
     use=ItemUse{std::uint16_t(who),std::uint16_t(position),item,std::uint8_t(target),description,execute && action.function};
     co_await Yield{};

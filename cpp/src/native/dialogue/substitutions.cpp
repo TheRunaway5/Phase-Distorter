@@ -1,6 +1,7 @@
 // Source: PRINT_STRING/PRINT_NUMBER{,-jp}, C10D7C, C4507A/C11404,
 // C447FB/C4487C, C19249/C1931B/C19216, GET_PSI_NAME and C1CA06.
 #include "eb/native/dialogue/substitutions.hpp"
+#include "eb/party_names.hpp"
 #include "eb/native/dialogue/conversation.hpp"
 #include "eb/native/dialogue/prepared_message.hpp"
 #include "detail/string_printer.hpp"
@@ -35,8 +36,16 @@ struct TextSubstitutions::Execution {
     TextReader live(StatKey key) {
         if (key.field == StatField::None)
             return [] { return std::span<const std::uint8_t>{}; };
+        if (key.field == StatField::CharacterName && values.display_name)
+            return [this, key] { return values.display_name(key); };
         require(bool(values.read_string), "Text substitution requires a live string provider");
         return [this, key] { return values.read_string(key); };
+    }
+    std::uint16_t maximum(StatKey key, std::uint16_t original) const {
+        if (key.field == StatField::CharacterName && values.display_name &&
+            values.display_name(key).size() == PartyNames::width)
+            return PartyNames::width;
+        return original;
     }
     unsigned decimal(std::uint32_t value) {
         valid_number(value);
@@ -195,7 +204,7 @@ struct TextSubstitutions::Operation::Execution {
         case SubstitutionAction::Stat: {
             const auto descriptor = shared.catalog().stat(command.value);
             if (descriptor.kind == StatKind::String)
-                print(shared.live(descriptor.key), descriptor.size, !japanese());
+                print(shared.live(descriptor.key), shared.maximum(descriptor.key, descriptor.size), !japanese());
             else {
                 require(bool(shared.values.read_number), "Stat substitution requires a live numeric provider");
                 auto value = shared.values.read_number(descriptor.key);
@@ -212,7 +221,7 @@ struct TextSubstitutions::Operation::Execution {
             else {
                 const auto key = name.kind == CharacterNameKind::Party
                     ? StatKey{StatField::CharacterName, std::uint8_t(name.index)} : StatKey{StatField::PetName, 0};
-                print(shared.live(key), name.maximum, !japanese() && !output.policy().allow_overflow);
+                print(shared.live(key), shared.maximum(key, name.maximum), !japanese() && !output.policy().allow_overflow);
             }
             break;
         }

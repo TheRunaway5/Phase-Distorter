@@ -1,7 +1,7 @@
 #include "eb/native/party/view.hpp"
 
 namespace eb::native::party {
-std::span<const std::uint8_t> View::name_field(unsigned character) const { return state_->name_field(character); }
+std::span<const std::uint8_t> View::name_field(unsigned character) const { return state_->display_name(character); }
 std::uint8_t View::item(unsigned character, unsigned position) const {
     return state_->character(character).items.at(position);
 }

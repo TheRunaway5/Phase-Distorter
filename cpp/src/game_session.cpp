@@ -1,4 +1,5 @@
 #include "eb/game_session.hpp"
+#include "party_name_display.hpp"
 
 #include "eb/game_debug.hpp"
 #include "eb/main_cpu_65816.hpp"
@@ -20,6 +21,7 @@ struct GameSession::State {
     SnesAudioDsp audio_dsp;
     MainCpu65816 main_cpu;
     GameDebug game_debug;
+    PartyNameDisplay party_names;
     std::uint64_t steps = 0;
     FrameObserver frame_observer;
 
@@ -42,6 +44,9 @@ GameSession::GameSession(std::span<const std::uint8_t> cartridge, GameVersion ve
                          bool enhanced_gameplay_timing)
     : state_(std::make_unique<State>(cartridge, version, enhanced_gameplay_timing)) {}
 GameSession::~GameSession() = default;
+void GameSession::set_party_names(const PartyNames::Options& names) {
+    state_->party_names = PartyNameDisplay(PartyNames(game_version(), names));
+}
 
 void GameSession::set_msu_audio(MsuAudio *player) {
     state_->audio_dsp.set_msu_audio(player);
@@ -62,6 +67,7 @@ std::uint64_t GameSession::advance_frame(std::uint16_t buttons, std::uint64_t st
             if (state.main_cpu.is_stopped)
                 throw std::runtime_error("CPU executed STP before the requested run completed");
             state.game_debug.before_step();
+            if (state.party_names.enabled()) state.party_names.before_step(state.main_cpu, state.hardware);
             const auto available = step_limit ? std::min<std::uint64_t>(step_limit - completed_steps,
                 std::numeric_limits<unsigned>::max()) : std::numeric_limits<unsigned>::max();
             completed_steps += state.main_cpu.advance_gameplay(static_cast<unsigned>(available));
@@ -207,6 +213,7 @@ void GameSession::load_snapshot(std::span<const std::uint8_t> snapshot) {
     // leaves the current machine and its observer untouched.
     candidate->audio_dsp.set_msu_audio(state_->audio_dsp.msu_audio());
     candidate->frame_observer = state_->frame_observer;
+    candidate->party_names = state_->party_names;
     if (candidate->frame_observer) {
         candidate->hardware.on_presentation_frame = [state = candidate.get()](std::span<const std::uint32_t> pixels,
                                                                             unsigned width, std::uint64_t frame) {

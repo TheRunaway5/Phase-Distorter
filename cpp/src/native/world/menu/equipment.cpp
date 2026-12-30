@@ -54,7 +54,7 @@ Commands::Operation::Execution::Routine Commands::Operation::Execution::equipmen
     co_await window({dialogue::WindowAction::Open,dialogue::WindowId{6},{},0});
     if(!jp())co_await window_tick_without_instant();
     if(o.party.controlled_count!=1)w.set_pagination(dialogue::WindowId{6},w.pagination_frame());
-    const auto name=o.party.name_field(who);
+    const auto name=o.party.display_name(who);
     co_await window({dialogue::WindowAction::Title,dialogue::WindowId{6},{name.begin(),name.end()},unsigned(name.size())});
     const auto &character=o.party.character(who);
     for(unsigned slot=0;slot<4;++slot) {

@@ -89,7 +89,7 @@ dialogue::Progress Scene::Operation::advance(unsigned budget) {
         if(!code){o.fade.begin_out(1,1);phase_=50;break;}
         if(code==9){scroll();transfers_=text.prepare_row();transfer_index_=0;++s.row_count;phase_=11;break;}
         if(code==1||code==8){require(s.script_offset<script.size(),"Truncated coffee/tea parameter");const auto value=script[s.script_offset++];
-          if(code==1)text.position(value);else text.name(o.party.name_field(value));break;}
+          if(code==1)text.position(value);else text.name(o.party.display_name(value));break;}
         if(owner_.resources_.version()==GameVersion::US)text.glyph(std::uint16_t(code));
         else {require(s.script_offset<script.size(),"Truncated Japanese coffee/tea glyph");text.glyph(std::uint16_t((code<<8)|script[s.script_offset++]));}
         break;

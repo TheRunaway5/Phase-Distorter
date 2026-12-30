@@ -20,6 +20,7 @@ class PartyNameSnapshot {
 
   private:
     std::array<std::array<std::uint8_t, 53>, 4> bytes_{};
+    std::array<bool, 4> compact_{};
     unsigned extent_{};
 };
 } // namespace eb::native::party

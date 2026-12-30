@@ -240,7 +240,7 @@ void WindowGraphics::prepare_owned(const PartyNameInputs &inputs, unsigned flavo
         std::copy(e.resources->flavour_patch().begin(), e.resources->flavour_patch().end(),
                   e.staged.begin() + 16);
     if (version() == GameVersion::US) {
-        const auto names = e.output.compose_party_names(*e.resources, inputs.names, owner);
+        const auto names = e.output.compose_party_names(*e.resources, inputs.names, inputs.compact, owner);
         for (unsigned i = 0; i < names.size(); ++i) {
             std::copy_n(names[i].begin(), 64, e.staged[names_begin + i].begin());
             std::copy_n(names[i].begin() + 64, 64, e.staged[names_begin + 16 + i].begin());

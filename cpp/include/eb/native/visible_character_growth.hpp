@@ -24,7 +24,7 @@ enum class GrowthRequestKind { LevelUpMusic, Message, PromptMode };
 enum class GrowthRequestTiming { Immediate, MaySuspend };
 struct GrowthTargetName {
   // Copy exactly length bytes (including embedded zeros), then append a NUL.
-  std::array<std::uint8_t, 5> bytes{};
+  std::array<std::uint8_t, 6> bytes{};
   unsigned length{};
   // US clears the target enemy ID to ffff; JP has no such field.
   bool clear_enemy_id{};

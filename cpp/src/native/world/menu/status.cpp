@@ -10,7 +10,7 @@ Commands::Operation::Execution::Routine Commands::Operation::Execution::status_d
     }
     co_await authored(o.content->status_text());w.menu_state().force_left_alignment=false;
     if(o.party.controlled_count!=1)w.set_pagination(dialogue::WindowId{8},w.pagination_frame());
-    const auto name=o.party.name_field(who);
+    const auto name=o.party.display_name(who);
     co_await window({dialogue::WindowAction::Title,dialogue::WindowId{8},{name.begin(),name.end()},unsigned(name.size())});
     auto cursor=[&](unsigned x,unsigned row){w.output().set_cursor(dialogue::WindowId{8},{std::uint16_t(jp()?x:x/8),std::uint16_t(row)},jp()?0:std::uint8_t(x%8));};
     if(!jp())w.menu_state().force_left_alignment=true;

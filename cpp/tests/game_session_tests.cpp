@@ -2,6 +2,7 @@
 // provide reset vectors only; no retail data, host window or audio device is used.
 #include "eb/game_debug.hpp"
 #include "eb/game_session.hpp"
+#include "../src/party_name_display.hpp"
 
 #include <algorithm>
 #include <array>
@@ -227,6 +228,86 @@ void partial_progress_after_failure(eb::GameVersion version) {
             "Interrupted DMA lost its completed hardware-frame snapshot");
 }
 
+void party_display_names() {
+    // Execute the translated PRINT_STRING and prepared battle-name routines.
+    // Only the final PRINT_LETTER calls are observed instead of rasterized.
+    const auto image = waiting_cartridge(eb::GameVersion::US);
+    auto bus = std::make_unique<eb::SnesBus>(image, eb::GameVersion::US);
+    eb::MainCpu65816 cpu(*bus);
+    cpu.emulation_mode = false;
+    cpu.direct_page = 0x1e00;
+    cpu.stack_pointer = 0x1fff;
+    cpu.data_bank = 0x7e;
+    constexpr unsigned party = 0x99ce;
+    auto& ram = bus->work_ram;
+    constexpr std::array<std::uint8_t, 7> record{0x7e, 0x95, 0xa3, 0xa3, 0, 20, 42};
+    constexpr std::array<std::uint8_t, 7> expected{0x77, 0x95, 0x9f, 0xa2, 0x97, 0x95, 0};
+    std::copy(record.begin(), record.end(), ram.begin() + party);
+    const eb::PartyNameDisplay display(eb::PartyNames(eb::GameVersion::US, {"George"}));
+    auto invoke = [&](unsigned entry, unsigned a, unsigned x) {
+        cpu.status_register = eb::MainCpu65816::InterruptDisable;
+        const unsigned caller = (entry & 0xff0000) | 0xff00;
+        cpu.program_counter = caller;
+        cpu.accumulator = a;
+        cpu.x_index = x;
+        cpu.execute_instruction<0x20>(entry & 0xffff, 3); // Near call in the same bank.
+        std::vector<std::uint8_t> letters;
+        for (unsigned n = 0; cpu.program_counter != caller + 3; ++n) {
+            require(n < 1000, "Name routine stalled");
+            if (cpu.program_counter == 0xc10f30) {
+                letters.push_back(std::uint8_t(cpu.accumulator));
+                cpu.program_counter += 3;
+                continue;
+            }
+            display.before_step(cpu, *bus);
+            cpu.step_instruction();
+        }
+        require(cpu.stack_pointer == 0x1fff && cpu.direct_page == 0x1e00, "Name routine damaged caller");
+        require(std::equal(record.begin(), record.end(), ram.begin() + party), "Display changed name, level or XP");
+        return letters;
+    };
+    ram[0x1e0e] = std::uint8_t(party);
+    ram[0x1e0f] = std::uint8_t(party >> 8);
+    ram[0x1e10] = 0x7e;
+    const auto letters = invoke(0xc10efc, 5, 0);
+    require(std::equal(letters.begin(), letters.end(), expected.begin(), expected.begin() + 6),
+            "PRINT_STRING lost the sixth letter or read through the alias");
+    invoke(0xc1ac4a, party, 5);
+    invoke(0xc1aca1, party, 5);
+    for (unsigned prepared : {0x9cd7, 0x9cf5})
+        require(std::equal(expected.begin(), expected.end(), ram.begin() + prepared),
+                "Prepared battle name lost the alias or terminator");
+    ram[0x1e0e] = 0;
+    ram[0x1e0f] = 0x34;
+    ram[0x3400] = 0xac; // US enemy name placeholder for the first party member.
+    ram[0x3401] = 0;
+    invoke(0xc23b66, 0x3500, 25);
+    require(std::equal(expected.begin(), expected.end(), ram.begin() + 0x3500),
+            "Enemy name placeholder lost the sixth letter or terminator");
+
+    // Two labels in the original character selection loop. Carry the same
+    // temporary through both to catch stale letters on the unaliased row.
+    constexpr unsigned temporary = 0x9c9f;
+    std::copy(record.begin(), record.end(), ram.begin() + party + 95);
+    ram[temporary + 7] = 0x55;
+    for (unsigned member : {1u, 2u}) {
+        cpu.status_register = eb::MainCpu65816::InterruptDisable;
+        cpu.accumulator = member;
+        cpu.program_counter = 0xc12880; // GET_PARTY_CHARACTER_NAME
+        for (unsigned n = 0; cpu.program_counter != 0xc128da; ++n) {
+            require(n < 1000, "Party selection label loop stalled");
+            display.before_step(cpu, *bus);
+            cpu.step_instruction();
+        }
+        if (member == 1)
+            require(std::equal(expected.begin(), expected.end(), ram.begin() + temporary),
+                    "Selection label lost the sixth letter or terminator");
+        else
+            require(std::equal(record.begin(), record.begin() + 5, ram.begin() + temporary) &&
+                    ram[temporary + 5] == 0, "Selection alias leaked into another member");
+        require(ram[temporary + 7] == 0x55, "Selection label wrote past its terminator");
+    }
+}
 void stopped_cpu_progress() {
     // This US static overlapping source entry is the compiled STP opcode. No
     // mutable CPU escape hatch is needed to exercise the session's stop policy.
@@ -266,7 +347,8 @@ int main() {
             partial_progress_after_failure(version);
         }
         stopped_cpu_progress();
-        std::cout << "GameSession asset-free lifecycle, timing, observer, audio and save tests passed\n";
+        party_display_names();
+        std::cout << "GameSession asset-free lifecycle, timing, observer, audio, names and save tests passed\n";
     } catch (const std::exception& error) {
         std::cerr << error.what() << '\n';
         return 1;

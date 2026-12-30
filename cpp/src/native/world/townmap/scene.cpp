@@ -1,3 +1,4 @@
+#include "eb/native/party/name_inputs.hpp"
 #include "eb/native/world/townmap/scene.hpp"
 #include "eb/native/party/condition.hpp"
 #include <algorithm>
@@ -78,10 +79,11 @@ void Scene::Operation::draw() {
   --state.palette_countdown;o.frame_display.update_world_screen();
 }
 void Scene::Operation::prepare_window_artwork() {
-  auto &o=owner_.owners_;dialogue::PartyNameInputs names;
+  auto &o=owner_.owners_;
+  const party::PartyNameSnapshot snapshot(o.party);
+  const auto names=snapshot.inputs();
   const auto plan=owner_.resources_.version()==GameVersion::JP?dialogue::ArtworkPublication::All
       :dialogue::ArtworkPublication::CommonThenGenerated;
-  for(unsigned member=0;member<4;++member)names.names[member]=o.party.name_field(member+1);
   if(parent_) {
     auto &conversation=o.runtime.dialogue_owner(*parent_);
     o.graphics.prepare_nested(names,o.clock.flavor,conversation);

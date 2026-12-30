@@ -223,7 +223,7 @@ class TextOutput {
     // share the ordinary brush but neither publish text nor run its footer.
     std::array<std::array<std::uint8_t, 128>, 16> compose_party_names(
         const WindowInitializationResources &,
-        const std::array<std::span<const std::uint8_t>, 4> &, Owner);
+        const std::array<std::span<const std::uint8_t>, 4> &, const std::array<bool, 4> &, Owner);
     struct Execution;
     std::unique_ptr<Execution> execution_;
 };

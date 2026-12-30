@@ -123,7 +123,7 @@ dialogue::Progress ItemAction::Operation::advance(unsigned budget) {
                 }
                 if(s.request.target==0xff) {
                     const unsigned character=o.world.party.party_order[s.member];
-                    o.prepared.copy_name(dialogue::PreparedName::Target,o.world.party.name_field(character));
+                    o.prepared.copy_name(dialogue::PreparedName::Target,o.world.party.display_name(character));
                     o.roster.initialize_player(1,o.world.party,character);
                 } else o.roster.initialize_player(1,o.world.party,s.request.target);
                 s.action=o.executor.begin_action(s.kind);break;

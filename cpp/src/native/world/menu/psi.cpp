@@ -34,7 +34,7 @@ Commands::Operation::Execution::Routine Commands::Operation::Execution::psi_disp
     co_await window({dialogue::WindowAction::Open,dialogue::WindowId{1},{},0});
     if(!jp())co_await window_tick_without_instant();
     if(o.party.controlled_count!=1)w.set_pagination(dialogue::WindowId{1},w.pagination_frame());
-    const auto name=o.party.name_field(who);
+    const auto name=o.party.display_name(who);
     co_await window({dialogue::WindowAction::Title,dialogue::WindowId{1},{name.begin(),name.end()},unsigned(name.size())});
     co_await psi_list(who,1,15);co_return 0;
 }
@@ -141,8 +141,8 @@ Commands::Operation::Execution::Routine Commands::Operation::Execution::psi() {
                 co_await window({dialogue::WindowAction::Close,dialogue::WindowId{1},{},0});co_return use_result;
             }
             auto *prepared=w.prepared_message();if(!prepared)throw std::logic_error("World PSI requires its shared prepared owner");
-            prepared->copy_name(dialogue::PreparedName::Attacker,o.party.name_field(who));
-            if(target!=0xff)prepared->copy_name(dialogue::PreparedName::Target,o.party.name_field(target));
+            prepared->copy_name(dialogue::PreparedName::Attacker,o.party.display_name(who));
+            if(target!=0xff)prepared->copy_name(dialogue::PreparedName::Target,o.party.display_name(target));
             prepared->set_item(std::uint8_t(selected));
             co_await window({dialogue::WindowAction::Open,dialogue::WindowId{1},{},0});
             ability=AbilityUse{std::uint16_t(who),p.action,std::uint8_t(selected),std::uint8_t(target),a.description};co_await Yield{};

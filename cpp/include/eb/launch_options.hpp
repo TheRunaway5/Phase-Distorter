@@ -2,6 +2,7 @@
 
 #include "eb/display_settings.hpp"
 #include "eb/game_version.hpp"
+#include <array>
 #include <cstdint>
 #include <string>
 
@@ -52,6 +53,7 @@ struct LaunchOptions {
     std::string import_rom;
     std::string config;
     std::string msu_dir;
+    std::array<std::string, 4> party_names{};
 };
 
 struct PendingGameSwitch {
