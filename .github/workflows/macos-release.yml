@@ -9,6 +9,8 @@ on:
         options:
           - macos-15
           - macos-15-intel
+          - macos-26
+          - macos-26-intel
       verify_artifact_run:
         description: Optional existing build run ID; verify its artifact without rebuilding
         type: string
@@ -48,7 +50,7 @@ jobs:
   other_architecture:
     needs: universal
     if: ${{ always() && (needs.universal.result == 'success' || inputs.verify_artifact_run != '') }}
-    runs-on: ${{ inputs.verification_runner || (inputs.runner == 'macos-15-intel' && 'macos-15' || 'macos-15-intel') }}
+    runs-on: ${{ inputs.verification_runner || (inputs.runner == 'macos-26-intel' && 'macos-26') || (inputs.runner == 'macos-26' && 'macos-26-intel') || (inputs.runner == 'macos-15-intel' && 'macos-15') || 'macos-15-intel' }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
