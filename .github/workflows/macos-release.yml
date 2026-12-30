@@ -5,11 +5,10 @@ on:
       runner:
         description: Native Mac builder (use the alternate pool if one is busy)
         type: choice
-        default: macos-14
+        default: macos-15
         options:
           - macos-15
           - macos-15-intel
-          - macos-14
       verify_artifact_run:
         description: Optional existing build run ID; verify its artifact without rebuilding
         type: string
@@ -33,12 +32,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Build universal application and release ZIP
-        run: bash cpp/tools/build-macos.sh
+        id: build
+        run: |
+          bash cpp/tools/build-macos.sh
+          echo "version=$(cat VERSION)" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-artifact@v4
         with:
           name: macos-universal
           path: |
-            releases/Phase-Distorter-*-macos-universal.zip
+            releases/Phase-Distorter-${{ steps.build.outputs.version }}-macos-universal.zip
             build/macos-release/macos-verification.tar.gz
           if-no-files-found: error
       - name: Test on the build host
@@ -46,7 +48,7 @@ jobs:
   other_architecture:
     needs: universal
     if: ${{ always() && (needs.universal.result == 'success' || inputs.verify_artifact_run != '') }}
-    runs-on: ${{ inputs.verification_runner || (inputs.runner == 'macos-15-intel' && 'macos-14' || 'macos-15-intel') }}
+    runs-on: ${{ inputs.verification_runner || (inputs.runner == 'macos-15-intel' && 'macos-15' || 'macos-15-intel') }}
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4

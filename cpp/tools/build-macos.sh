@@ -18,7 +18,7 @@ cmake --install "$work/sdl-build"
 cmake -S . -B "$work/build" -DCMAKE_BUILD_TYPE=Release \
     '-DCMAKE_OSX_ARCHITECTURES=arm64;x86_64' -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0 \
     -DCMAKE_PREFIX_PATH="$work/sdl" -DEB_BUILD_TESTS=ON
-targets=(eb_cpp desktop_support_tests frame_pacer_tests presentation_scheduler_tests
+targets=(eb_cpp msu_audio_tests desktop_support_tests frame_pacer_tests presentation_scheduler_tests
     presentation_pipeline_tests frame_interpolator_tests video_tests debug_panel_tests direct_scene_video_tests)
 cmake --build "$work/build" --target "${targets[@]}" --parallel 3
 python3 cpp/tools/bundle_macos.py --executable "$work/build/cpp/eb_cpp" \

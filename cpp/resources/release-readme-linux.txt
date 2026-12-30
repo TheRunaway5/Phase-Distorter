@@ -149,3 +149,9 @@ macbook-air-13, macbook-air-15, macbook-pro-14 or macbook-pro-16. Window follows
 the actual drawable area; panel presets do not change display resolution.
 F1 > Debug > Experimental frame pacing is optional, saved, and off by default.
 It enables the adaptive presentation deadline guard at higher frame rates.
+
+VERSION 0.6
+F1 > Display now offers Integer scaling and Custom shader. For portable mode,
+create an empty portable.txt beside the executable or macOS app in a writable
+folder. Copy existing data into portable/ if you want to use it there.
+See PATCH-NOTES.md for room loading, 120 FPS timing, --msu-dir and --party-name.

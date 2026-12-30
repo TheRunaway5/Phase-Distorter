@@ -32,3 +32,9 @@ MANIFEST.json and SHA256SUMS record payload integrity. Dependency licenses and
 notices are also inside the app under Contents/Resources so they follow a move
 to Applications. Source and build instructions are available in the same GitHub
 release's source snapshot.
+
+VERSION 0.6
+F1 > Display now offers Integer scaling and Custom shader. For portable mode,
+create an empty portable.txt beside the executable or macOS app in a writable
+folder. Copy existing data into portable/ if you want to use it there.
+See PATCH-NOTES.md for room loading, 120 FPS timing, --msu-dir and --party-name.
