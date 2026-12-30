@@ -19,7 +19,7 @@ void require(bool condition, const char* message) {
 }
 
 struct Result {
-    unsigned ticks{}, draws{}, samples{}, holds{};
+    unsigned ticks{}, draws{}, samples{}, holds{}, uneven_gaps{};
     double max_tick_lateness_ms{}, max_draw_gap_ms{}, max_motion_error{}, motion_error_sum{};
 };
 
@@ -64,6 +64,8 @@ Result run(double cap, std::array<std::chrono::microseconds, 2> update_costs,
                 result.motion_error_sum += error / expected;
                 result.holds += position == last_position;
                 ++result.samples;
+                if (cap > 0 && std::abs(std::chrono::duration<double>(now - last_sample).count() * cap - 1) > 0.25)
+                    ++result.uneven_gaps;
                 result.max_draw_gap_ms = std::max(result.max_draw_gap_ms,
                     std::chrono::duration<double, std::milli>(now - last_sample).count());
             }
@@ -80,6 +82,7 @@ Result run(double cap, std::array<std::chrono::microseconds, 2> update_costs,
               << " draw_us=" << draw_cost.count() << " ticks=" << result.ticks << " draws=" << result.draws
               << " max_tick_lateness_ms=" << result.max_tick_lateness_ms
               << " max_draw_gap_ms=" << result.max_draw_gap_ms
+              << " uneven_gaps=" << result.uneven_gaps << '/' << result.samples
               << " mean_velocity_error_pct=" << 100 * result.motion_error_sum / result.samples
               << " holds=" << result.holds << '\n';
     return result;
@@ -125,6 +128,22 @@ void budgets_and_wake() {
 int main() {
     try {
         budgets_and_wake();
+        // With the game and presentation initially due together, an 8 ms
+        // update used to leave a nearly immediate second draw, followed by
+        // a gap of up to 16 ms. Include the drift across a full 120 Hz beat.
+        for (const bool guard : {false, true}) {
+            for (const auto costs : {std::array{8000us, 2000us}, std::array{8000us, 8000us}}) {
+                const auto r = run(120, costs, 500us, guard);
+                require(r.ticks == 361 && r.draws >= 680 && r.draws <= 721,
+                        "Smoothing 120 Hz presentation changed game ticks or lost draw throughput");
+                require(r.uneven_gaps * 10 < r.samples,
+                        "120 Hz updates still produce repeated short/long presentation intervals");
+                require(r.holds == 0 && r.max_motion_error < 0.0001,
+                        "Smoothing presentation changed the source motion timeline");
+            }
+            require(run(120, {10000us, 10000us}, 500us, guard).draws >= 550,
+                    "Slower updates lost the second draw on every frame");
+        }
         const auto unguarded = run(300, {8000us, 8000us}, 500us, false);
         require(unguarded.ticks == 361 && unguarded.draws == 1239 && unguarded.holds == 0,
                 "Disabled experiment changed the original presentation schedule");

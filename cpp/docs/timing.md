@@ -84,6 +84,14 @@ omit presentation slots while simulation catches up. Long suspensions reset the
 host clock instead of producing an unbounded backlog. A slow computer or a driver
 swap limit can still prevent reaching the requested rate.
 
+At 120 FPS, a slow game update can delay one draw until just before the next
+scheduled draw. The scheduler spaces those draws apart, then recovers up to
+1/32 of a draw period per frame toward the original schedule. The first draw
+after each update still leaves time for a second draw when possible. This
+applies within 2% below twice the native rate, including the VRR cap on a
+120 Hz display. It works with the experimental guard on or off and leaves
+the simulation deadlines and interpolation timeline unchanged.
+
 **F1 > Debug > Experimental frame pacing** optionally reserves time for the next
 game update before another high-rate draw. It defaults off and is saved with
 display preferences. Native frame-rate mode is unaffected. Enabling or disabling
@@ -127,9 +135,10 @@ Native frame-rate mode bypasses both paths. Scene changes, missing source
 frames, geometry changes and large position jumps reset motion history.
 
 Source capture receives a read-only view of game memory. GPU draws consume an
-immutable atlas and draw commands; they cannot run game instructions. The desktop
-no longer enables the experimental widened source entity loader, whose fixed
-sprite pool can overflow. Native-width and wide sessions use identical activation.
+immutable atlas and draw commands. They cannot run game instructions. Widescreen
+gameplay with native sprites can preload additional entities. The admission
+check reserves roles and tasks for enemies even if teardown of the previous
+room temporarily leaves the enemy count below zero.
 See [the native engine migration](native-engine.md) for the replacement and its
 current limits.
 
