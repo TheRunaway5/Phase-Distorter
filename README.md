@@ -7,7 +7,7 @@ native desktop application for Linux, Windows, and MacOS. It includes keyboard a
 controller input, audio, persistent saves, a Settings window, and
 widescreen presentation with offscreen actor preloading.
 
-Version **0.5** is a development release. The default gameplay path runs each
+Version **0.6** is a development release. The default gameplay path runs each
 game's compiled program. An experimental `--native-session N` route continues
 a battery-save slot using the native engine; full native integration remains
 in progress. Both paths use assets imported from the player's own supported ROM.
@@ -15,17 +15,18 @@ ROMs and extracted gameplay asset packs are not included. You must supply your
 own copy before playing. The launcher and window icons derive from the provided
 Saturn artwork.
 
-[v0.5 patch notes](releases/Phase-Distorter-0.5-patch-notes.md) · [Screenshots](#screenshots) · [Installation](#installation) · [ROM setup](#first-launch-and-rom-setup) ·
+[v0.6 patch notes](releases/Phase-Distorter-0.6-patch-notes.md) · [Screenshots](#screenshots) · [Installation](#installation) · [ROM setup](#first-launch-and-rom-setup) ·
 [Controls](#controls-and-display) · [Building](#building-from-source) ·
 [Saves](#saves-settings-and-updating) · [Troubleshooting](#troubleshooting)
 
 ## Changes since 0.5
 
-These changes require a [build from source](#building-from-source). The 0.5
-downloads and the prebuilt launchers still contain the earlier code.
+Download [version 0.6](https://github.com/TheRunaway5/Phase-Distorter/releases/tag/0.6) for Windows, Linux or macOS.
 
 * Widescreen room loading now handles a stale enemy count after a map reset.
   This fixes missing objects after resting at the Good Night Bench in Dungeon Man.
+* Native Continue on Linux now handles menu titles without the crash seen
+  when opening Status in the Debian 12 build.
 * At 120 FPS the renderer spaces out frames after a slow game update. The
   game and audio clocks keep their original rates.
 * **F1 → Display → Integer scaling** centers the largest whole-number
@@ -79,9 +80,9 @@ A sanctuary cave panorama, including the sparkling boss encounter marker.
 
 ### Downloaded a release ZIP?
 
-1. Download the [Windows](https://github.com/TheRunaway5/Phase-Distorter/releases/download/0.5/Phase-Distorter-0.5-windows-x86_64.zip),
-   [Linux](https://github.com/TheRunaway5/Phase-Distorter/releases/download/0.5/Phase-Distorter-0.5-linux-x86_64.zip), or
-   [universal macOS](https://github.com/TheRunaway5/Phase-Distorter/releases/download/0.5/Phase-Distorter-0.5-macos-universal.zip) ZIP.
+1. Download the [Windows](https://github.com/TheRunaway5/Phase-Distorter/releases/download/0.6/Phase-Distorter-0.6-windows-x86_64.zip),
+   [Linux](https://github.com/TheRunaway5/Phase-Distorter/releases/download/0.6/Phase-Distorter-0.6-linux-x86_64.zip), or
+   [universal macOS](https://github.com/TheRunaway5/Phase-Distorter/releases/download/0.6/Phase-Distorter-0.6-macos-universal.zip) ZIP.
 2. Use **Extract All** or your archive manager to extract the entire application
    folder. **Do not run the application from inside the ZIP.** Keep its files
    together.
@@ -106,13 +107,13 @@ Platform archives are stored only in **`releases/`**:
 
 | Package | Contents |
 | --- | --- |
-| `releases/Phase-Distorter-0.5-windows-x86_64.zip` | Native Windows application, SDL2 runtime, optional shortcut setup, instructions and licenses |
-| `releases/Phase-Distorter-0.5-linux-x86_64.zip` | Native Linux application with private C++ support, SDL2 runtime, optional menu setup, instructions and licenses |
-| `releases/Phase-Distorter-0.5-macos-universal.zip` | Universal macOS app for Apple silicon and Intel with SDL2, instructions and licenses |
+| `releases/Phase-Distorter-0.6-windows-x86_64.zip` | Native Windows application, SDL2 runtime, optional shortcut setup, instructions and licenses |
+| `releases/Phase-Distorter-0.6-linux-x86_64.zip` | Native Linux application with private C++ support, SDL2 runtime, optional menu setup, instructions and licenses |
+| `releases/Phase-Distorter-0.6-macos-universal.zip` | Universal macOS app for Apple silicon and Intel with SDL2, instructions and licenses |
 
 Each ZIP contains one fresh application folder:
-`Phase-Distorter-0.5-windows-x86_64/` or
-`Phase-Distorter-0.5-linux-x86_64/`. Extract the entire ZIP and open the native
+`Phase-Distorter-0.6-windows-x86_64/` or
+`Phase-Distorter-0.6-linux-x86_64/`. Extract the entire ZIP and open the native
 application inside that folder. These runnable packages
 contain the required application files but no ROMs, imported gameplay asset
 packs, saves, or source/build trees. Supply your own supported ROM on first
@@ -120,11 +121,12 @@ launch. Each ZIP includes `README.txt`, a file manifest and checksums;
 `releases/SHA256SUMS` records the archive hashes, including retained older versions.
 
 For the repository-style executable layout, download the
-[combined v0.5 launcher ZIP](releases/Phase-Distorter-0.5-launchers-multiarch.zip)
+[combined v0.6 launcher ZIP](releases/Phase-Distorter-0.6-launchers-multiarch.zip)
 and extract its versioned application folder.
 It includes all three platforms, `launch.sh` / `launch.bat`, runtimes and shortcut
-setup; macOS users open the included `Phase Distorter.app`. The canonical `launchers/` folder also contains the v0.5 binaries.
-Each v0.5 bundle includes `VERSION` and `PATCH-NOTES.md`.
+setup. macOS users open the included `Phase Distorter.app`. The repository
+`launchers/` folder contains the v0.6 Windows and Linux binaries.
+Each v0.6 bundle includes `VERSION` and `PATCH-NOTES.md`.
 
 ### Running from the source repository
 
@@ -625,7 +627,7 @@ cmake --build build --parallel 4
 
 ## Saves, settings, and updating
 
-Version 0.5 retains the existing `ebsrc/EarthBoundCpp` application-data location:
+Version 0.6 retains the existing `ebsrc/EarthBoundCpp` application-data location:
 
 | Platform | Default directory |
 | --- | --- |
@@ -660,7 +662,7 @@ mean the new directory or release ZIP contains game assets.
 
 ### Portable mode
 
-In builds after 0.5, create an empty file named `portable.txt` beside the
+Create an empty file named `portable.txt` beside the
 executable, or launch with `--portable`. On macOS put the marker beside the
 `.app` bundle. Choose a writable folder. The application creates `portable/`
 next to it and uses that folder for imported assets, battery saves, settings,
@@ -679,7 +681,7 @@ doesn't copy or merge the two sets of files automatically.
 | --- | --- |
 | Import rejects the ROM | Check its supported revision, size, and SHA-256 above. Patched ROMs are unsupported. |
 | The game or language does not match | Pass `--game earthbound` or `--game mother2` and use its matching asset pack. Each game requires its own import. |
-| Linux reports a missing `GLIBC_*` version | Use the v0.5 Linux ZIP (glibc 2.36 baseline), or build from source on that machine. The original v0.3 ZIP requires glibc 2.43. |
+| Linux reports a missing `GLIBC_*` version | Use the v0.6 Linux ZIP (glibc 2.36 baseline), or build from source on that machine. The original v0.3 ZIP requires glibc 2.43. |
 | Linux reports permission denied | Run the `chmod` command in the Linux installation section. |
 | Windows reports `SDL2.dll` missing | Restore the matching DLL beside the executable you are running. |
 | The window closes immediately | Run the native executable from a terminal or Command Prompt to read the error. |
@@ -749,8 +751,8 @@ in `launchers/linux/lib/`, maintainers can validate and recreate the whitelisted
 runnable packages using Python 3:
 
 ```sh
-python3 cpp/tools/package_release.py --patch-notes releases/Phase-Distorter-0.5-patch-notes.md --linux-static-cxx-runtime --macos-app "build/macos-release/Phase Distorter.app" --include-launchers --check
-python3 cpp/tools/package_release.py --patch-notes releases/Phase-Distorter-0.5-patch-notes.md --linux-static-cxx-runtime --macos-app "build/macos-release/Phase Distorter.app" --include-launchers
+python3 cpp/tools/package_release.py --patch-notes releases/Phase-Distorter-0.6-patch-notes.md --linux-static-cxx-runtime --macos-app "build/macos-release/Phase Distorter.app" --include-launchers --check
+python3 cpp/tools/package_release.py --patch-notes releases/Phase-Distorter-0.6-patch-notes.md --linux-static-cxx-runtime --macos-app "build/macos-release/Phase Distorter.app" --include-launchers
 ```
 
 The packager writes versioned archives and the combined launcher snapshot to

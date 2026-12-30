@@ -1,7 +1,7 @@
-# Phase Distorter — version 0.5
+# Phase Distorter — version 0.6
 
-[Download the release](https://github.com/TheRunaway5/Phase-Distorter/releases/tag/0.5).
-See [the patch notes](releases/Phase-Distorter-0.5-patch-notes.md).
+[Download the release](https://github.com/TheRunaway5/Phase-Distorter/releases/tag/0.6).
+See [the patch notes](releases/Phase-Distorter-0.6-patch-notes.md).
 
 | Artifact | Layout |
 | --- | --- |
@@ -19,14 +19,24 @@ Build and refresh Linux inside the documented Debian 12 compatibility environmen
 and Windows from its MinGW Release build. Package all three from finalized inputs:
 
 ```sh
-python3 cpp/tools/package_release.py --version 0.5 \
-  --patch-notes releases/Phase-Distorter-0.5-patch-notes.md \
+python3 cpp/tools/package_release.py --version 0.6 \
+  --patch-notes releases/Phase-Distorter-0.6-patch-notes.md \
   --linux-static-cxx-runtime --macos-app 'build/macos-release/Phase Distorter.app' \
   --include-launchers
 ```
 
 No game ROMs, imported packs, saves or personal preferences are included.
-Existing formats and application-data directories remain compatible.
+Normal save formats and application-data directories remain compatible.
+Portable mode uses a separate folder beside the executable or macOS app.
+
+[Release checksums](releases/Phase-Distorter-0.6-SHA256SUMS) cover the four ZIPs,
+patch notes, [source inputs](releases/Phase-Distorter-0.6-source-inputs.json)
+and [build details](releases/Phase-Distorter-0.6-build-info.json).
+
+## Historical v0.5 release
+
+[Download version 0.5](https://github.com/TheRunaway5/Phase-Distorter/releases/tag/0.5)
+or see the [0.5 patch notes](releases/Phase-Distorter-0.5-patch-notes.md).
 
 ## Historical v0.4 release
 

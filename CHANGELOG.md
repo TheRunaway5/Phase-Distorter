@@ -1,3 +1,16 @@
+# Phase Distorter 0.6 — 2026-12-30
+
+See the [0.6 patch notes](releases/Phase-Distorter-0.6-patch-notes.md).
+
+- Keep room objects loaded after enemy teardown in widescreen. Regression
+  tests cover Dungeon Man and the Twoson department store.
+- Improve 120 FPS frame spacing after a slow update.
+- Add integer scaling and support for single-pass GLSL fragment shaders.
+- Add portable game data and optional MSU-1 PCM soundtrack playback.
+- Support six-letter US party display names while retaining existing saves.
+- Fix a native Status menu crash on Linux and apply the same lifetime fix to
+  Equipment, PSI and teleport titles.
+
 # Phase Distorter 0.5 — 2026-10-19
 
 See [the v0.5 patch notes](releases/Phase-Distorter-0.5-patch-notes.md).

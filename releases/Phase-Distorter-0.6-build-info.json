@@ -1,0 +1,972 @@
+{
+  "archives": {
+    "Phase-Distorter-0.6-launchers-multiarch.zip": {
+      "architecture": "arm64+x86_64",
+      "bytes": 37796462,
+      "files": 39,
+      "platform": "linux+macos+windows",
+      "sha256": "e74d8e2fd940be00d31aefe9dc28aa426d6de2f0e226e5762249fd22036fed74",
+      "verified": true
+    },
+    "Phase-Distorter-0.6-linux-x86_64.zip": {
+      "architecture": "x86_64",
+      "bytes": 9951948,
+      "files": 19,
+      "platform": "linux",
+      "sha256": "063d8928e1dc461f29459c6e075269cb09c287d45c954c7b68ea995f351cf0a1",
+      "verified": true
+    },
+    "Phase-Distorter-0.6-macos-universal.zip": {
+      "architecture": "arm64+x86_64",
+      "bytes": 13497155,
+      "files": 23,
+      "platform": "macos",
+      "sha256": "2bdc05d7fd16948a5a68e62b0d260169794ec82af9cfbf9ad7e517d9da982788",
+      "verified": true
+    },
+    "Phase-Distorter-0.6-windows-x86_64.zip": {
+      "architecture": "x86_64",
+      "bytes": 14378452,
+      "files": 14,
+      "platform": "windows",
+      "sha256": "900e8ea45df1145edcc9554f693d0010d8c30afe53d852678353a26564665470",
+      "verified": true
+    }
+  },
+  "git_head_before_release_records": "0ed0bdfa0f7d6e7c74fdc4301c33aff95857d913",
+  "limits": [
+    "Mac verification used Apple silicon and Rosetta. No physical Intel Mac test. Windows verification used Wine. No physical Steam Deck or high-refresh scanout test was performed.",
+    "Short startup and menu runs do not establish a complete playthrough or full native engine parity. Separate native timing references retain earlier JP coffee and US/JP credits differences.",
+    "No third-party music pack or speaker playback evaluation."
+  ],
+  "linux_build": {
+    "abi": {
+      "launchers/linux/bin/eb_cpp": {
+        "maximum_glibc": "2.36",
+        "needed": [
+          "libSDL2-2.0.so.0",
+          "libGL.so.1",
+          "libm.so.6",
+          "libc.so.6",
+          "ld-linux-x86-64.so.2"
+        ],
+        "sha256": "8db77ca6fc6aee88abdb7a0858443b6d0150e166bf53bab7be59220cf1950d71"
+      },
+      "launchers/linux/lib/libSDL2-2.0.so.0": {
+        "maximum_glibc": "2.34",
+        "needed": [
+          "libm.so.6",
+          "libc.so.6"
+        ],
+        "sha256": "70fc72937d7bc09f115c90d7665a37e03674bd5aa85d8370a10c0215b580b841"
+      }
+    },
+    "compiler": "g++ (Debian 12.2.0-14+deb12u1) 12.2.0",
+    "cxx_runtime": "Private static libstdc++ and libgcc",
+    "environment": "Debian 12 rootfs in bubblewrap"
+  },
+  "macos_build": {
+    "SDL2": "2.32.10 bundled private universal dylib",
+    "application_sources_unchanged_since_build": true,
+    "architecture": "arm64+x86_64",
+    "build_and_package_succeeded": true,
+    "builder": "Apple M2 Pro, Apple Clang 21, CMake 4.4.5 and Ninja",
+    "minimum_os": "11.0",
+    "renderer": "Native OpenGL 2.1",
+    "signing": "Ad-hoc signed, without Developer ID signature or notarization",
+    "source_commit": "0ed0bdfa0f7d6e7c74fdc4301c33aff95857d913",
+    "test_architectures": [
+      "arm64 native",
+      "x86_64 under Rosetta"
+    ]
+  },
+  "prepared": "2026-12-30",
+  "project": "Phase Distorter",
+  "publisher": "TheRunaway5",
+  "schema": 1,
+  "source_inputs": {
+    "count": 3060,
+    "record": "Phase-Distorter-0.6-source-inputs.json",
+    "sha256": "b4560c95d0a19fc99bdb5fbe8b082ed4d4a094a7424ae93ed409c9c3545a24b0"
+  },
+  "verification": {
+    "additional_linux_menu_modes": 41,
+    "extracted_package_runs": [
+      {
+        "exit": 0,
+        "game": "earthbound",
+        "matches_verified_pixels_and_audio": true,
+        "platform": "linux"
+      },
+      {
+        "exit": 0,
+        "game": "mother2",
+        "matches_verified_pixels_and_audio": true,
+        "platform": "linux"
+      },
+      {
+        "exit": 0,
+        "game": "earthbound",
+        "matches_verified_pixels_and_audio": true,
+        "platform": "windows"
+      },
+      {
+        "exit": 0,
+        "game": "mother2",
+        "matches_verified_pixels_and_audio": true,
+        "platform": "windows"
+      }
+    ],
+    "linux_focused_tests": 9,
+    "macos_archive_matches_tested_build": true,
+    "packaging_regressions": 8,
+    "physical_macos": [
+      {
+        "architecture": "arm64",
+        "archive_sha256": "2bdc05d7fd16948a5a68e62b0d260169794ec82af9cfbf9ad7e517d9da982788",
+        "gui_runs": [
+          {
+            "aspect": "macbook-pro-16",
+            "exit": 0,
+            "game": "earthbound",
+            "gl_sha256": "aaba7d387369ec5cc55d60e77c728f0c26c0998772534646fbeed641daffbbe9",
+            "native_sha256": "5a9408dd4a924a022b1e5622b67e4ae15ef4b5300d2c5f93698e624f9f49a5c4",
+            "state": [
+              "frames=120 steps=1780355 instructions=1780293 native_batches=0 spc_instructions=517904 audio_frames=63894",
+              "PC=c08762 A=0000 X=001f Y=0000 S=1fed D=1ed0 DB=7e P=26 E=0",
+              "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+            ],
+            "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+          },
+          {
+            "aspect": "macbook-pro-16",
+            "exit": 0,
+            "game": "earthbound",
+            "gl_sha256": "aaba7d387369ec5cc55d60e77c728f0c26c0998772534646fbeed641daffbbe9",
+            "native_sha256": "5a9408dd4a924a022b1e5622b67e4ae15ef4b5300d2c5f93698e624f9f49a5c4",
+            "state": [
+              "frames=120 steps=1780355 instructions=1780293 native_batches=0 spc_instructions=517904 audio_frames=63894",
+              "PC=c08762 A=0000 X=001f Y=0000 S=1fed D=1ed0 DB=7e P=26 E=0",
+              "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+            ],
+            "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+          },
+          {
+            "aspect": "macbook-pro-16",
+            "exit": 0,
+            "game": "mother2",
+            "gl_sha256": "5936dd775b6b6fc2decfc5b5c5969275b43ce37e106a7b746726ad943fcb5838",
+            "native_sha256": "f947df38ef99273b040a4ed04c3bdf873087af68947a83205705835591279b35",
+            "state": [
+              "frames=120 steps=1780579 instructions=1780517 native_batches=0 spc_instructions=517908 audio_frames=63894",
+              "PC=c08758 A=0000 X=001f Y=0000 S=1fed D=1ece DB=7e P=26 E=0",
+              "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+            ],
+            "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+          },
+          {
+            "aspect": "macbook-pro-16",
+            "exit": 0,
+            "game": "mother2",
+            "gl_sha256": "5936dd775b6b6fc2decfc5b5c5969275b43ce37e106a7b746726ad943fcb5838",
+            "native_sha256": "f947df38ef99273b040a4ed04c3bdf873087af68947a83205705835591279b35",
+            "state": [
+              "frames=120 steps=1780579 instructions=1780517 native_batches=0 spc_instructions=517908 audio_frames=63894",
+              "PC=c08758 A=0000 X=001f Y=0000 S=1fed D=1ece DB=7e P=26 E=0",
+              "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+            ],
+            "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+          }
+        ],
+        "hardware": "Apple M2 Pro MacBook Pro 16-inch",
+        "host_architecture": "arm64",
+        "os": "27.3",
+        "renderer_log": "video_tests.log",
+        "rosetta": false,
+        "startup_runs": [
+          {
+            "aspect": "16:10",
+            "exit": 0,
+            "game": "earthbound",
+            "native_sha256": "5a9408dd4a924a022b1e5622b67e4ae15ef4b5300d2c5f93698e624f9f49a5c4",
+            "state": [
+              "frames=120 steps=1780355 instructions=1780293 native_batches=0 spc_instructions=517904 audio_frames=63894",
+              "PC=c08762 A=0000 X=001f Y=0000 S=1fed D=1ed0 DB=7e P=26 E=0",
+              "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+            ],
+            "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+          },
+          {
+            "aspect": "16:9",
+            "exit": 0,
+            "game": "earthbound",
+            "native_sha256": "5a9408dd4a924a022b1e5622b67e4ae15ef4b5300d2c5f93698e624f9f49a5c4",
+            "state": [
+              "frames=120 steps=1780355 instructions=1780293 native_batches=0 spc_instructions=517904 audio_frames=63894",
+              "PC=c08762 A=0000 X=001f Y=0000 S=1fed D=1ed0 DB=7e P=26 E=0",
+              "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+            ],
+            "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+          },
+          {
+            "aspect": "macbook-air-13",
+            "exit": 0,
+            "game": "earthbound",
+            "native_sha256": "5a9408dd4a924a022b1e5622b67e4ae15ef4b5300d2c5f93698e624f9f49a5c4",
+            "state": [
+              "frames=120 steps=1780355 instructions=1780293 native_batches=0 spc_instructions=517904 audio_frames=63894",
+              "PC=c08762 A=0000 X=001f Y=0000 S=1fed D=1ed0 DB=7e P=26 E=0",
+              "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+            ],
+            "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+          },
+          {
+            "aspect": "macbook-air-15",
+            "exit": 0,
+            "game": "earthbound",
+            "native_sha256": "5a9408dd4a924a022b1e5622b67e4ae15ef4b5300d2c5f93698e624f9f49a5c4",
+            "state": [
+              "frames=120 steps=1780355 instructions=1780293 native_batches=0 spc_instructions=517904 audio_frames=63894",
+              "PC=c08762 A=0000 X=001f Y=0000 S=1fed D=1ed0 DB=7e P=26 E=0",
+              "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+            ],
+            "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+          },
+          {
+            "aspect": "macbook-pro-14",
+            "exit": 0,
+            "game": "earthbound",
+            "native_sha256": "5a9408dd4a924a022b1e5622b67e4ae15ef4b5300d2c5f93698e624f9f49a5c4",
+            "state": [
+              "frames=120 steps=1780355 instructions=1780293 native_batches=0 spc_instructions=517904 audio_frames=63894",
+              "PC=c08762 A=0000 X=001f Y=0000 S=1fed D=1ed0 DB=7e P=26 E=0",
+              "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+            ],
+            "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+          },
+          {
+            "aspect": "macbook-pro-16",
+            "exit": 0,
+            "game": "earthbound",
+            "native_sha256": "5a9408dd4a924a022b1e5622b67e4ae15ef4b5300d2c5f93698e624f9f49a5c4",
+            "state": [
+              "frames=120 steps=1780355 instructions=1780293 native_batches=0 spc_instructions=517904 audio_frames=63894",
+              "PC=c08762 A=0000 X=001f Y=0000 S=1fed D=1ed0 DB=7e P=26 E=0",
+              "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+            ],
+            "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+          },
+          {
+            "aspect": "16:10",
+            "exit": 0,
+            "game": "mother2",
+            "native_sha256": "f947df38ef99273b040a4ed04c3bdf873087af68947a83205705835591279b35",
+            "state": [
+              "frames=120 steps=1780579 instructions=1780517 native_batches=0 spc_instructions=517908 audio_frames=63894",
+              "PC=c08758 A=0000 X=001f Y=0000 S=1fed D=1ece DB=7e P=26 E=0",
+              "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+            ],
+            "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+          },
+          {
+            "aspect": "16:9",
+            "exit": 0,
+            "game": "mother2",
+            "native_sha256": "f947df38ef99273b040a4ed04c3bdf873087af68947a83205705835591279b35",
+            "state": [
+              "frames=120 steps=1780579 instructions=1780517 native_batches=0 spc_instructions=517908 audio_frames=63894",
+              "PC=c08758 A=0000 X=001f Y=0000 S=1fed D=1ece DB=7e P=26 E=0",
+              "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+            ],
+            "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+          },
+          {
+            "aspect": "macbook-air-13",
+            "exit": 0,
+            "game": "mother2",
+            "native_sha256": "f947df38ef99273b040a4ed04c3bdf873087af68947a83205705835591279b35",
+            "state": [
+              "frames=120 steps=1780579 instructions=1780517 native_batches=0 spc_instructions=517908 audio_frames=63894",
+              "PC=c08758 A=0000 X=001f Y=0000 S=1fed D=1ece DB=7e P=26 E=0",
+              "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+            ],
+            "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+          },
+          {
+            "aspect": "macbook-air-15",
+            "exit": 0,
+            "game": "mother2",
+            "native_sha256": "f947df38ef99273b040a4ed04c3bdf873087af68947a83205705835591279b35",
+            "state": [
+              "frames=120 steps=1780579 instructions=1780517 native_batches=0 spc_instructions=517908 audio_frames=63894",
+              "PC=c08758 A=0000 X=001f Y=0000 S=1fed D=1ece DB=7e P=26 E=0",
+              "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+            ],
+            "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+          },
+          {
+            "aspect": "macbook-pro-14",
+            "exit": 0,
+            "game": "mother2",
+            "native_sha256": "f947df38ef99273b040a4ed04c3bdf873087af68947a83205705835591279b35",
+            "state": [
+              "frames=120 steps=1780579 instructions=1780517 native_batches=0 spc_instructions=517908 audio_frames=63894",
+              "PC=c08758 A=0000 X=001f Y=0000 S=1fed D=1ece DB=7e P=26 E=0",
+              "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+            ],
+            "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+          },
+          {
+            "aspect": "macbook-pro-16",
+            "exit": 0,
+            "game": "mother2",
+            "native_sha256": "f947df38ef99273b040a4ed04c3bdf873087af68947a83205705835591279b35",
+            "state": [
+              "frames=120 steps=1780579 instructions=1780517 native_batches=0 spc_instructions=517908 audio_frames=63894",
+              "PC=c08758 A=0000 X=001f Y=0000 S=1fed D=1ece DB=7e P=26 E=0",
+              "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+            ],
+            "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+          }
+        ],
+        "success": true,
+        "tests": [
+          {
+            "exit": 0,
+            "name": "msu_audio_tests",
+            "seconds": 0.235
+          },
+          {
+            "exit": 0,
+            "name": "desktop_support_tests",
+            "seconds": 0.313
+          },
+          {
+            "exit": 0,
+            "name": "frame_pacer_tests",
+            "seconds": 0.155
+          },
+          {
+            "exit": 0,
+            "name": "presentation_scheduler_tests",
+            "seconds": 0.215
+          },
+          {
+            "exit": 0,
+            "name": "presentation_pipeline_tests",
+            "seconds": 1.16
+          },
+          {
+            "exit": 0,
+            "name": "frame_interpolator_tests",
+            "seconds": 1.326
+          },
+          {
+            "exit": 0,
+            "name": "video_tests",
+            "seconds": 1.074
+          },
+          {
+            "exit": 0,
+            "name": "debug_panel_tests",
+            "seconds": 0.941
+          },
+          {
+            "exit": 0,
+            "name": "direct_scene_video_tests",
+            "seconds": 1.789
+          }
+        ]
+      },
+      {
+        "architecture": "x86_64",
+        "archive_sha256": "2bdc05d7fd16948a5a68e62b0d260169794ec82af9cfbf9ad7e517d9da982788",
+        "gui_runs": [
+          {
+            "aspect": "macbook-pro-16",
+            "exit": 0,
+            "game": "earthbound",
+            "gl_sha256": "aaba7d387369ec5cc55d60e77c728f0c26c0998772534646fbeed641daffbbe9",
+            "native_sha256": "5a9408dd4a924a022b1e5622b67e4ae15ef4b5300d2c5f93698e624f9f49a5c4",
+            "state": [
+              "frames=120 steps=1780355 instructions=1780293 native_batches=0 spc_instructions=517904 audio_frames=63894",
+              "PC=c08762 A=0000 X=001f Y=0000 S=1fed D=1ed0 DB=7e P=26 E=0",
+              "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+            ],
+            "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+          },
+          {
+            "aspect": "macbook-pro-16",
+            "exit": 0,
+            "game": "earthbound",
+            "gl_sha256": "aaba7d387369ec5cc55d60e77c728f0c26c0998772534646fbeed641daffbbe9",
+            "native_sha256": "5a9408dd4a924a022b1e5622b67e4ae15ef4b5300d2c5f93698e624f9f49a5c4",
+            "state": [
+              "frames=120 steps=1780355 instructions=1780293 native_batches=0 spc_instructions=517904 audio_frames=63894",
+              "PC=c08762 A=0000 X=001f Y=0000 S=1fed D=1ed0 DB=7e P=26 E=0",
+              "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+            ],
+            "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+          },
+          {
+            "aspect": "macbook-pro-16",
+            "exit": 0,
+            "game": "mother2",
+            "gl_sha256": "5936dd775b6b6fc2decfc5b5c5969275b43ce37e106a7b746726ad943fcb5838",
+            "native_sha256": "f947df38ef99273b040a4ed04c3bdf873087af68947a83205705835591279b35",
+            "state": [
+              "frames=120 steps=1780579 instructions=1780517 native_batches=0 spc_instructions=517908 audio_frames=63894",
+              "PC=c08758 A=0000 X=001f Y=0000 S=1fed D=1ece DB=7e P=26 E=0",
+              "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+            ],
+            "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+          },
+          {
+            "aspect": "macbook-pro-16",
+            "exit": 0,
+            "game": "mother2",
+            "gl_sha256": "5936dd775b6b6fc2decfc5b5c5969275b43ce37e106a7b746726ad943fcb5838",
+            "native_sha256": "f947df38ef99273b040a4ed04c3bdf873087af68947a83205705835591279b35",
+            "state": [
+              "frames=120 steps=1780579 instructions=1780517 native_batches=0 spc_instructions=517908 audio_frames=63894",
+              "PC=c08758 A=0000 X=001f Y=0000 S=1fed D=1ece DB=7e P=26 E=0",
+              "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+            ],
+            "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+          }
+        ],
+        "hardware": "Apple M2 Pro MacBook Pro 16-inch",
+        "host_architecture": "arm64",
+        "os": "27.3",
+        "renderer_log": "video_tests.log",
+        "rosetta": true,
+        "startup_runs": [
+          {
+            "aspect": "16:10",
+            "exit": 0,
+            "game": "earthbound",
+            "native_sha256": "5a9408dd4a924a022b1e5622b67e4ae15ef4b5300d2c5f93698e624f9f49a5c4",
+            "state": [
+              "frames=120 steps=1780355 instructions=1780293 native_batches=0 spc_instructions=517904 audio_frames=63894",
+              "PC=c08762 A=0000 X=001f Y=0000 S=1fed D=1ed0 DB=7e P=26 E=0",
+              "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+            ],
+            "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+          },
+          {
+            "aspect": "16:9",
+            "exit": 0,
+            "game": "earthbound",
+            "native_sha256": "5a9408dd4a924a022b1e5622b67e4ae15ef4b5300d2c5f93698e624f9f49a5c4",
+            "state": [
+              "frames=120 steps=1780355 instructions=1780293 native_batches=0 spc_instructions=517904 audio_frames=63894",
+              "PC=c08762 A=0000 X=001f Y=0000 S=1fed D=1ed0 DB=7e P=26 E=0",
+              "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+            ],
+            "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+          },
+          {
+            "aspect": "macbook-air-13",
+            "exit": 0,
+            "game": "earthbound",
+            "native_sha256": "5a9408dd4a924a022b1e5622b67e4ae15ef4b5300d2c5f93698e624f9f49a5c4",
+            "state": [
+              "frames=120 steps=1780355 instructions=1780293 native_batches=0 spc_instructions=517904 audio_frames=63894",
+              "PC=c08762 A=0000 X=001f Y=0000 S=1fed D=1ed0 DB=7e P=26 E=0",
+              "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+            ],
+            "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+          },
+          {
+            "aspect": "macbook-air-15",
+            "exit": 0,
+            "game": "earthbound",
+            "native_sha256": "5a9408dd4a924a022b1e5622b67e4ae15ef4b5300d2c5f93698e624f9f49a5c4",
+            "state": [
+              "frames=120 steps=1780355 instructions=1780293 native_batches=0 spc_instructions=517904 audio_frames=63894",
+              "PC=c08762 A=0000 X=001f Y=0000 S=1fed D=1ed0 DB=7e P=26 E=0",
+              "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+            ],
+            "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+          },
+          {
+            "aspect": "macbook-pro-14",
+            "exit": 0,
+            "game": "earthbound",
+            "native_sha256": "5a9408dd4a924a022b1e5622b67e4ae15ef4b5300d2c5f93698e624f9f49a5c4",
+            "state": [
+              "frames=120 steps=1780355 instructions=1780293 native_batches=0 spc_instructions=517904 audio_frames=63894",
+              "PC=c08762 A=0000 X=001f Y=0000 S=1fed D=1ed0 DB=7e P=26 E=0",
+              "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+            ],
+            "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+          },
+          {
+            "aspect": "macbook-pro-16",
+            "exit": 0,
+            "game": "earthbound",
+            "native_sha256": "5a9408dd4a924a022b1e5622b67e4ae15ef4b5300d2c5f93698e624f9f49a5c4",
+            "state": [
+              "frames=120 steps=1780355 instructions=1780293 native_batches=0 spc_instructions=517904 audio_frames=63894",
+              "PC=c08762 A=0000 X=001f Y=0000 S=1fed D=1ed0 DB=7e P=26 E=0",
+              "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+            ],
+            "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+          },
+          {
+            "aspect": "16:10",
+            "exit": 0,
+            "game": "mother2",
+            "native_sha256": "f947df38ef99273b040a4ed04c3bdf873087af68947a83205705835591279b35",
+            "state": [
+              "frames=120 steps=1780579 instructions=1780517 native_batches=0 spc_instructions=517908 audio_frames=63894",
+              "PC=c08758 A=0000 X=001f Y=0000 S=1fed D=1ece DB=7e P=26 E=0",
+              "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+            ],
+            "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+          },
+          {
+            "aspect": "16:9",
+            "exit": 0,
+            "game": "mother2",
+            "native_sha256": "f947df38ef99273b040a4ed04c3bdf873087af68947a83205705835591279b35",
+            "state": [
+              "frames=120 steps=1780579 instructions=1780517 native_batches=0 spc_instructions=517908 audio_frames=63894",
+              "PC=c08758 A=0000 X=001f Y=0000 S=1fed D=1ece DB=7e P=26 E=0",
+              "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+            ],
+            "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+          },
+          {
+            "aspect": "macbook-air-13",
+            "exit": 0,
+            "game": "mother2",
+            "native_sha256": "f947df38ef99273b040a4ed04c3bdf873087af68947a83205705835591279b35",
+            "state": [
+              "frames=120 steps=1780579 instructions=1780517 native_batches=0 spc_instructions=517908 audio_frames=63894",
+              "PC=c08758 A=0000 X=001f Y=0000 S=1fed D=1ece DB=7e P=26 E=0",
+              "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+            ],
+            "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+          },
+          {
+            "aspect": "macbook-air-15",
+            "exit": 0,
+            "game": "mother2",
+            "native_sha256": "f947df38ef99273b040a4ed04c3bdf873087af68947a83205705835591279b35",
+            "state": [
+              "frames=120 steps=1780579 instructions=1780517 native_batches=0 spc_instructions=517908 audio_frames=63894",
+              "PC=c08758 A=0000 X=001f Y=0000 S=1fed D=1ece DB=7e P=26 E=0",
+              "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+            ],
+            "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+          },
+          {
+            "aspect": "macbook-pro-14",
+            "exit": 0,
+            "game": "mother2",
+            "native_sha256": "f947df38ef99273b040a4ed04c3bdf873087af68947a83205705835591279b35",
+            "state": [
+              "frames=120 steps=1780579 instructions=1780517 native_batches=0 spc_instructions=517908 audio_frames=63894",
+              "PC=c08758 A=0000 X=001f Y=0000 S=1fed D=1ece DB=7e P=26 E=0",
+              "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+            ],
+            "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+          },
+          {
+            "aspect": "macbook-pro-16",
+            "exit": 0,
+            "game": "mother2",
+            "native_sha256": "f947df38ef99273b040a4ed04c3bdf873087af68947a83205705835591279b35",
+            "state": [
+              "frames=120 steps=1780579 instructions=1780517 native_batches=0 spc_instructions=517908 audio_frames=63894",
+              "PC=c08758 A=0000 X=001f Y=0000 S=1fed D=1ece DB=7e P=26 E=0",
+              "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+            ],
+            "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+          }
+        ],
+        "success": true,
+        "tests": [
+          {
+            "exit": 0,
+            "name": "msu_audio_tests",
+            "seconds": 0.326
+          },
+          {
+            "exit": 0,
+            "name": "desktop_support_tests",
+            "seconds": 0.411
+          },
+          {
+            "exit": 0,
+            "name": "frame_pacer_tests",
+            "seconds": 0.184
+          },
+          {
+            "exit": 0,
+            "name": "presentation_scheduler_tests",
+            "seconds": 0.245
+          },
+          {
+            "exit": 0,
+            "name": "presentation_pipeline_tests",
+            "seconds": 1.766
+          },
+          {
+            "exit": 0,
+            "name": "frame_interpolator_tests",
+            "seconds": 2.966
+          },
+          {
+            "exit": 0,
+            "name": "video_tests",
+            "seconds": 2.584
+          },
+          {
+            "exit": 0,
+            "name": "debug_panel_tests",
+            "seconds": 1.459
+          },
+          {
+            "exit": 0,
+            "name": "direct_scene_video_tests",
+            "seconds": 2.393
+          }
+        ]
+      }
+    ],
+    "previous_archives_preserved": true,
+    "repeated_archives_byte_identical": true,
+    "source_ctest": {
+      "failed": 0,
+      "passed": 263,
+      "skipped": 105
+    },
+    "startup_runs": [
+      {
+        "aspect": "16:10",
+        "game": "earthbound",
+        "native_sha256": "5a9408dd4a924a022b1e5622b67e4ae15ef4b5300d2c5f93698e624f9f49a5c4",
+        "platform": "linux",
+        "state": [
+          "frames=120 steps=1780355 instructions=1780293 native_batches=0 spc_instructions=517904 audio_frames=63894",
+          "PC=c08762 A=0000 X=001f Y=0000 S=1fed D=1ed0 DB=7e P=26 E=0",
+          "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+        ],
+        "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+      },
+      {
+        "aspect": "16:9",
+        "game": "earthbound",
+        "native_sha256": "5a9408dd4a924a022b1e5622b67e4ae15ef4b5300d2c5f93698e624f9f49a5c4",
+        "platform": "linux",
+        "state": [
+          "frames=120 steps=1780355 instructions=1780293 native_batches=0 spc_instructions=517904 audio_frames=63894",
+          "PC=c08762 A=0000 X=001f Y=0000 S=1fed D=1ed0 DB=7e P=26 E=0",
+          "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+        ],
+        "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+      },
+      {
+        "aspect": "macbook-air-13",
+        "game": "earthbound",
+        "native_sha256": "5a9408dd4a924a022b1e5622b67e4ae15ef4b5300d2c5f93698e624f9f49a5c4",
+        "platform": "linux",
+        "state": [
+          "frames=120 steps=1780355 instructions=1780293 native_batches=0 spc_instructions=517904 audio_frames=63894",
+          "PC=c08762 A=0000 X=001f Y=0000 S=1fed D=1ed0 DB=7e P=26 E=0",
+          "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+        ],
+        "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+      },
+      {
+        "aspect": "macbook-air-15",
+        "game": "earthbound",
+        "native_sha256": "5a9408dd4a924a022b1e5622b67e4ae15ef4b5300d2c5f93698e624f9f49a5c4",
+        "platform": "linux",
+        "state": [
+          "frames=120 steps=1780355 instructions=1780293 native_batches=0 spc_instructions=517904 audio_frames=63894",
+          "PC=c08762 A=0000 X=001f Y=0000 S=1fed D=1ed0 DB=7e P=26 E=0",
+          "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+        ],
+        "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+      },
+      {
+        "aspect": "macbook-pro-14",
+        "game": "earthbound",
+        "native_sha256": "5a9408dd4a924a022b1e5622b67e4ae15ef4b5300d2c5f93698e624f9f49a5c4",
+        "platform": "linux",
+        "state": [
+          "frames=120 steps=1780355 instructions=1780293 native_batches=0 spc_instructions=517904 audio_frames=63894",
+          "PC=c08762 A=0000 X=001f Y=0000 S=1fed D=1ed0 DB=7e P=26 E=0",
+          "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+        ],
+        "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+      },
+      {
+        "aspect": "macbook-pro-16",
+        "game": "earthbound",
+        "native_sha256": "5a9408dd4a924a022b1e5622b67e4ae15ef4b5300d2c5f93698e624f9f49a5c4",
+        "platform": "linux",
+        "state": [
+          "frames=120 steps=1780355 instructions=1780293 native_batches=0 spc_instructions=517904 audio_frames=63894",
+          "PC=c08762 A=0000 X=001f Y=0000 S=1fed D=1ed0 DB=7e P=26 E=0",
+          "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+        ],
+        "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+      },
+      {
+        "aspect": "16:10",
+        "game": "mother2",
+        "native_sha256": "f947df38ef99273b040a4ed04c3bdf873087af68947a83205705835591279b35",
+        "platform": "linux",
+        "state": [
+          "frames=120 steps=1780579 instructions=1780517 native_batches=0 spc_instructions=517908 audio_frames=63894",
+          "PC=c08758 A=0000 X=001f Y=0000 S=1fed D=1ece DB=7e P=26 E=0",
+          "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+        ],
+        "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+      },
+      {
+        "aspect": "16:9",
+        "game": "mother2",
+        "native_sha256": "f947df38ef99273b040a4ed04c3bdf873087af68947a83205705835591279b35",
+        "platform": "linux",
+        "state": [
+          "frames=120 steps=1780579 instructions=1780517 native_batches=0 spc_instructions=517908 audio_frames=63894",
+          "PC=c08758 A=0000 X=001f Y=0000 S=1fed D=1ece DB=7e P=26 E=0",
+          "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+        ],
+        "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+      },
+      {
+        "aspect": "macbook-air-13",
+        "game": "mother2",
+        "native_sha256": "f947df38ef99273b040a4ed04c3bdf873087af68947a83205705835591279b35",
+        "platform": "linux",
+        "state": [
+          "frames=120 steps=1780579 instructions=1780517 native_batches=0 spc_instructions=517908 audio_frames=63894",
+          "PC=c08758 A=0000 X=001f Y=0000 S=1fed D=1ece DB=7e P=26 E=0",
+          "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+        ],
+        "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+      },
+      {
+        "aspect": "macbook-air-15",
+        "game": "mother2",
+        "native_sha256": "f947df38ef99273b040a4ed04c3bdf873087af68947a83205705835591279b35",
+        "platform": "linux",
+        "state": [
+          "frames=120 steps=1780579 instructions=1780517 native_batches=0 spc_instructions=517908 audio_frames=63894",
+          "PC=c08758 A=0000 X=001f Y=0000 S=1fed D=1ece DB=7e P=26 E=0",
+          "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+        ],
+        "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+      },
+      {
+        "aspect": "macbook-pro-14",
+        "game": "mother2",
+        "native_sha256": "f947df38ef99273b040a4ed04c3bdf873087af68947a83205705835591279b35",
+        "platform": "linux",
+        "state": [
+          "frames=120 steps=1780579 instructions=1780517 native_batches=0 spc_instructions=517908 audio_frames=63894",
+          "PC=c08758 A=0000 X=001f Y=0000 S=1fed D=1ece DB=7e P=26 E=0",
+          "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+        ],
+        "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+      },
+      {
+        "aspect": "macbook-pro-16",
+        "game": "mother2",
+        "native_sha256": "f947df38ef99273b040a4ed04c3bdf873087af68947a83205705835591279b35",
+        "platform": "linux",
+        "state": [
+          "frames=120 steps=1780579 instructions=1780517 native_batches=0 spc_instructions=517908 audio_frames=63894",
+          "PC=c08758 A=0000 X=001f Y=0000 S=1fed D=1ece DB=7e P=26 E=0",
+          "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+        ],
+        "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+      },
+      {
+        "aspect": "16:10",
+        "game": "earthbound",
+        "native_sha256": "5a9408dd4a924a022b1e5622b67e4ae15ef4b5300d2c5f93698e624f9f49a5c4",
+        "platform": "windows",
+        "state": [
+          "frames=120 steps=1780355 instructions=1780293 native_batches=0 spc_instructions=517904 audio_frames=63894",
+          "PC=c08762 A=0000 X=001f Y=0000 S=1fed D=1ed0 DB=7e P=26 E=0",
+          "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+        ],
+        "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+      },
+      {
+        "aspect": "16:9",
+        "game": "earthbound",
+        "native_sha256": "5a9408dd4a924a022b1e5622b67e4ae15ef4b5300d2c5f93698e624f9f49a5c4",
+        "platform": "windows",
+        "state": [
+          "frames=120 steps=1780355 instructions=1780293 native_batches=0 spc_instructions=517904 audio_frames=63894",
+          "PC=c08762 A=0000 X=001f Y=0000 S=1fed D=1ed0 DB=7e P=26 E=0",
+          "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+        ],
+        "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+      },
+      {
+        "aspect": "macbook-air-13",
+        "game": "earthbound",
+        "native_sha256": "5a9408dd4a924a022b1e5622b67e4ae15ef4b5300d2c5f93698e624f9f49a5c4",
+        "platform": "windows",
+        "state": [
+          "frames=120 steps=1780355 instructions=1780293 native_batches=0 spc_instructions=517904 audio_frames=63894",
+          "PC=c08762 A=0000 X=001f Y=0000 S=1fed D=1ed0 DB=7e P=26 E=0",
+          "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+        ],
+        "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+      },
+      {
+        "aspect": "macbook-air-15",
+        "game": "earthbound",
+        "native_sha256": "5a9408dd4a924a022b1e5622b67e4ae15ef4b5300d2c5f93698e624f9f49a5c4",
+        "platform": "windows",
+        "state": [
+          "frames=120 steps=1780355 instructions=1780293 native_batches=0 spc_instructions=517904 audio_frames=63894",
+          "PC=c08762 A=0000 X=001f Y=0000 S=1fed D=1ed0 DB=7e P=26 E=0",
+          "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+        ],
+        "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+      },
+      {
+        "aspect": "macbook-pro-14",
+        "game": "earthbound",
+        "native_sha256": "5a9408dd4a924a022b1e5622b67e4ae15ef4b5300d2c5f93698e624f9f49a5c4",
+        "platform": "windows",
+        "state": [
+          "frames=120 steps=1780355 instructions=1780293 native_batches=0 spc_instructions=517904 audio_frames=63894",
+          "PC=c08762 A=0000 X=001f Y=0000 S=1fed D=1ed0 DB=7e P=26 E=0",
+          "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+        ],
+        "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+      },
+      {
+        "aspect": "macbook-pro-16",
+        "game": "earthbound",
+        "native_sha256": "5a9408dd4a924a022b1e5622b67e4ae15ef4b5300d2c5f93698e624f9f49a5c4",
+        "platform": "windows",
+        "state": [
+          "frames=120 steps=1780355 instructions=1780293 native_batches=0 spc_instructions=517904 audio_frames=63894",
+          "PC=c08762 A=0000 X=001f Y=0000 S=1fed D=1ed0 DB=7e P=26 E=0",
+          "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+        ],
+        "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+      },
+      {
+        "aspect": "16:10",
+        "game": "mother2",
+        "native_sha256": "f947df38ef99273b040a4ed04c3bdf873087af68947a83205705835591279b35",
+        "platform": "windows",
+        "state": [
+          "frames=120 steps=1780579 instructions=1780517 native_batches=0 spc_instructions=517908 audio_frames=63894",
+          "PC=c08758 A=0000 X=001f Y=0000 S=1fed D=1ece DB=7e P=26 E=0",
+          "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+        ],
+        "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+      },
+      {
+        "aspect": "16:9",
+        "game": "mother2",
+        "native_sha256": "f947df38ef99273b040a4ed04c3bdf873087af68947a83205705835591279b35",
+        "platform": "windows",
+        "state": [
+          "frames=120 steps=1780579 instructions=1780517 native_batches=0 spc_instructions=517908 audio_frames=63894",
+          "PC=c08758 A=0000 X=001f Y=0000 S=1fed D=1ece DB=7e P=26 E=0",
+          "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+        ],
+        "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+      },
+      {
+        "aspect": "macbook-air-13",
+        "game": "mother2",
+        "native_sha256": "f947df38ef99273b040a4ed04c3bdf873087af68947a83205705835591279b35",
+        "platform": "windows",
+        "state": [
+          "frames=120 steps=1780579 instructions=1780517 native_batches=0 spc_instructions=517908 audio_frames=63894",
+          "PC=c08758 A=0000 X=001f Y=0000 S=1fed D=1ece DB=7e P=26 E=0",
+          "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+        ],
+        "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+      },
+      {
+        "aspect": "macbook-air-15",
+        "game": "mother2",
+        "native_sha256": "f947df38ef99273b040a4ed04c3bdf873087af68947a83205705835591279b35",
+        "platform": "windows",
+        "state": [
+          "frames=120 steps=1780579 instructions=1780517 native_batches=0 spc_instructions=517908 audio_frames=63894",
+          "PC=c08758 A=0000 X=001f Y=0000 S=1fed D=1ece DB=7e P=26 E=0",
+          "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+        ],
+        "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+      },
+      {
+        "aspect": "macbook-pro-14",
+        "game": "mother2",
+        "native_sha256": "f947df38ef99273b040a4ed04c3bdf873087af68947a83205705835591279b35",
+        "platform": "windows",
+        "state": [
+          "frames=120 steps=1780579 instructions=1780517 native_batches=0 spc_instructions=517908 audio_frames=63894",
+          "PC=c08758 A=0000 X=001f Y=0000 S=1fed D=1ece DB=7e P=26 E=0",
+          "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+        ],
+        "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+      },
+      {
+        "aspect": "macbook-pro-16",
+        "game": "mother2",
+        "native_sha256": "f947df38ef99273b040a4ed04c3bdf873087af68947a83205705835591279b35",
+        "platform": "windows",
+        "state": [
+          "frames=120 steps=1780579 instructions=1780517 native_batches=0 spc_instructions=517908 audio_frames=63894",
+          "PC=c08758 A=0000 X=001f Y=0000 S=1fed D=1ece DB=7e P=26 E=0",
+          "SPC PC=057c A=0b X=61 Y=00 SP=cf P=03"
+        ],
+        "wav_sha256": "2e73fc5590efc9a4b85a737c90b32141c63677a057ef2203bff374abb9de439c"
+      }
+    ],
+    "valgrind_native_title_errors": 0,
+    "windows_focused_tests": [
+      "desktop_support_tests",
+      "frame_pacer_tests",
+      "presentation_scheduler_tests",
+      "presentation_pipeline_tests",
+      "frame_interpolator_tests",
+      "video_tests",
+      "debug_panel_tests",
+      "direct_scene_video_tests",
+      "msu_audio_tests",
+      "party_name_display_reference"
+    ],
+    "windows_native_title_checks": {
+      "compatibility": {
+        "meter_differences": 13,
+        "other_differences": 0,
+        "saved_slot_differences": 0,
+        "title_differences": 11
+      },
+      "native": {
+        "meter_differences": 13,
+        "other_differences": 0,
+        "saved_slot_differences": 0,
+        "title_differences": 11
+      },
+      "sha256": "a839d9bdcd5e9940c7d19022c34e040a2d6b565d3f2e1d01402c9d2b9d961cb7"
+    }
+  },
+  "version": "0.6",
+  "windows_build": {
+    "compiler": "x86_64-w64-mingw32-g++ (GCC) 16.2.0",
+    "exe_sha256": "a839d9bdcd5e9940c7d19022c34e040a2d6b565d3f2e1d01402c9d2b9d961cb7",
+    "runtime_checks": "x86_64 MinGW GCC 16.2 Release, Wine 11.23 under Xvfb with Mesa llvmpipe and SDL dummy audio",
+    "sdl2_sha256": "53e8fa7e9ed43c30bd650c39396f0d9d2067d2fff0b926c9433b75202592e4aa"
+  }
+}
