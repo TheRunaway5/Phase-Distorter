@@ -9,6 +9,9 @@
 
 #include <algorithm>
 #include <array>
+#include <chrono>
+#include <filesystem>
+#include <fstream>
 #include <iostream>
 #include <stdexcept>
 #include <string>
@@ -17,7 +20,7 @@
 
 namespace {
 void verify(int scale, int horizontal_padding, int vertical_padding, int source_width = 256,
-            int top_inset = 0) {
+            int top_inset = 0, bool integer_scaling = false) {
     const int screen_width = source_width * scale + horizontal_padding * 2;
     const int screen_height = eb::FramePresenter::height * scale + vertical_padding * 2 + top_inset;
     SDL_Window* window = SDL_CreateWindow("C++ framebuffer verification", SDL_WINDOWPOS_UNDEFINED,
@@ -47,7 +50,7 @@ void verify(int scale, int horizontal_padding, int vertical_padding, int source_
         // when the next frame hides the menu bar without recreating a presenter.
         presenter.draw(pattern, source_width, 224, drawable_width, drawable_height);
         const auto without_inset = presenter.capture();
-        presenter.draw(pattern, source_width, 224, drawable_width, drawable_height, 0, top_inset);
+        presenter.draw(pattern, source_width, 224, drawable_width, drawable_height, 0, top_inset, integer_scaling);
         const auto result = presenter.capture();
         if (result.width != screen_width || result.height != screen_height ||
             result.rgb.size() != static_cast<std::size_t>(screen_width) * screen_height * 3)
@@ -164,6 +167,59 @@ void verify(int scale, int horizontal_padding, int vertical_padding, int source_
     SDL_GL_DeleteContext(context);
     SDL_DestroyWindow(window);
 }
+void verify_custom_shader(eb::FramePresenter& presenter, const std::shared_ptr<eb::DirectSceneFrame>& scene) {
+    struct Fixture {
+        std::filesystem::path path = std::filesystem::temp_directory_path() /
+            ("phase shader " + std::to_string(std::chrono::steady_clock::now().time_since_epoch().count()) + ".frag");
+        ~Fixture() { std::error_code ignored; std::filesystem::remove(path, ignored); }
+    } file;
+    std::ofstream(file.path) << R"(#version 120
+        uniform sampler2D Image;
+        uniform vec2 RasterSize, OutputSize;
+        uniform bool DirectScene;
+        varying vec2 UV;
+        void main() {
+            vec2 p = UV;
+            if (DirectScene) p.y = 1.0 - p.y;
+            vec3 color = texture2D(Image, p).bgr;
+            if (RasterSize != vec2(358.,224.) || OutputSize != vec2(1074.,672.)) color = vec3(1.);
+            gl_FragColor = vec4(color,1.);
+        })";
+    eb::CrtFilter filter(file.path);
+    for (bool direct : {false, true}) {
+        if (direct) {
+            if (!presenter.draw_scene({scene, {}}, 1280, 800, 1.6, 0, true))
+                throw std::runtime_error("Direct scene unavailable during shader test");
+        } else {
+            presenter.draw(scene->atlas, 358, 224, 1280, 800, 1.6, 0, true);
+        }
+        const auto before = presenter.capture();
+        presenter.apply_filter(filter);
+        const auto after = presenter.capture();
+        for (std::size_t i = 0; i < before.rgb.size(); i += 3) {
+            if (before.rgb[i] != after.rgb[i + 2] || before.rgb[i + 1] != after.rgb[i + 1] ||
+                before.rgb[i + 2] != after.rgb[i])
+                throw std::runtime_error("Shader changed orientation, scale or border pixels");
+        }
+    }
+    for (const auto* bad : {"#version 120\ninvalid syntax",
+             "#version 120\nvarying vec3 UV; void main(){gl_FragColor=vec4(UV,1.);}",
+             "#version 120\nuniform float OutputSize; void main(){gl_FragColor=vec4(OutputSize);}"}) {
+        std::ofstream(file.path) << bad;
+        const auto before = presenter.capture();
+        try {
+            eb::CrtFilter invalid(file.path);
+            presenter.apply_filter(invalid);
+        } catch (const std::runtime_error&) {
+            if (presenter.capture().rgb != before.rgb)
+                throw std::runtime_error("A rejected shader damaged the fallback picture");
+            continue;
+        }
+        throw std::runtime_error("Accepted an invalid shader");
+    }
+    std::cout << "Verified external filter on framebuffer and direct scene plus compile, link and uniform failures\n";
+}
+
 void verify_sixteen_ten() {
     constexpr int screen_width = 1280, screen_height = 800, source_width = 358;
     eb::DisplaySettings settings;
@@ -204,37 +260,42 @@ void verify_sixteen_ten() {
                     ? (x < source_width / 2 ? 0xffd83019 : 0xff21b84a)
                     : (x < source_width / 2 ? 0xff315ac7 : 0xffe0b635);
         scene->quads = {{0, 0, source_width, 224, 0, 0, 0, 0, false}};
-        // Canvas rounding must not introduce letterboxing. Check both render
-        // paths at fractional output scale, including a windowed menu inset.
-        for (int inset : {0, 24}) {
-            const int view_width = inset ? 1242 : 1280, view_height = screen_height - inset;
+        // Use the actual 358 columns for whole multiples, and exact 16:10
+        // for normal fit or if the available height cannot even fit 1x.
+        struct Layout { int inset; bool integer_scaling; int view_width, view_height; };
+        for (auto [inset, integer_scaling, view_width, view_height] : {
+                Layout{0, false, 1280, 800}, Layout{24, false, 1242, 776},
+                Layout{0, true, 1074, 672}, Layout{129, true, 716, 448},
+                Layout{630, true, 272, 170}, Layout{0, false, 1280, 800}}) {
             const int left = (screen_width - view_width) / 2;
+            const int bottom = (screen_height - inset - view_height) / 2;
+            const int top = screen_height - bottom - view_height;
             for (bool direct : {false, true}) {
                 const auto aspect = settings.target_aspect(drawable_width, drawable_height - inset);
                 if (direct) {
-                    if (!presenter.draw_scene({scene, {}}, drawable_width, drawable_height, aspect, inset))
+                    if (!presenter.draw_scene({scene, {}}, drawable_width, drawable_height, aspect, inset, integer_scaling))
                         throw std::runtime_error("16:10 direct-scene rendering unavailable");
                 } else {
-                    presenter.draw(scene->atlas, source_width, 224, drawable_width, drawable_height, aspect, inset);
+                    presenter.draw(scene->atlas, source_width, 224, drawable_width, drawable_height, aspect, inset, integer_scaling);
                 }
                 std::array<GLint, 4> viewport{};
                 glGetIntegerv(GL_VIEWPORT, viewport.data());
-                if (viewport != std::array<GLint, 4>{left, 0, view_width, view_height})
-                    throw std::runtime_error("16:10 viewport did not fill the available picture area");
+                if (viewport != std::array<GLint, 4>{left, bottom, view_width, view_height})
+                    throw std::runtime_error("Unexpected 16:10 viewport size or position");
                 const auto capture = presenter.capture();
                 if (capture.width != screen_width || capture.height != screen_height)
                     throw std::runtime_error("16:10 capture lost part of the drawable");
                 for (int y = 0; y < screen_height; ++y)
                     for (int x = 0; x < screen_width; ++x) {
                         unsigned expected = 0, boundary_expected = 0;
-                        if (y >= inset && x >= left && x < left + view_width) {
+                        if (y >= top && y < top + view_height && x >= left && x < left + view_width) {
                             const int source_x = ((2 * (x - left) + 1) * source_width) / (2 * view_width);
-                            const int source_y = ((2 * (y - inset) + 1) * 224) / (2 * view_height);
+                            const int source_y = ((2 * (y - top) + 1) * 224) / (2 * view_height);
                             expected = scene->atlas[source_y * source_width + source_x] & 0xffffff;
                             boundary_expected = expected;
                             // At an exact texel boundary, nearest sampling may
                             // select either adjacent row due to GL precision.
-                            if (((2 * (y - inset) + 1) * 224) % (2 * view_height) == 0)
+                            if (((2 * (y - top) + 1) * 224) % (2 * view_height) == 0)
                                 boundary_expected = scene->atlas[(source_y - 1) * source_width + source_x] & 0xffffff;
                         }
                         const auto at = (y * screen_width + x) * 3;
@@ -246,7 +307,8 @@ void verify_sixteen_ten() {
                     }
             }
         }
-        std::cout << "Verified 1280x800 16:10 framebuffer/direct-scene pixels with fullscreen and menu inset\n";
+        std::cout << "Verified 1280x800 framebuffer/direct-scene pixels with integer scaling, normal fit and menu inset\n";
+        verify_custom_shader(presenter, scene);
     } catch (...) {
         SDL_GL_DeleteContext(context);
         SDL_DestroyWindow(window);
@@ -281,6 +343,8 @@ int main() {
         verify(2, 0, 0, 256, 25);
         verify(2, 17, 0, 256, 31);
         verify(1, 0, 13, 398, 24);
+        // 1920x1080 with a 16:9 canvas must give every pixel exactly 4x4.
+        verify(4, 164, 92, 398, 0, true);
         verify_sixteen_ten();
         eb::DisplaySettings settings;
         if (settings.render_width(1920, 1080) != 256) throw std::runtime_error("Original view must remain default");

@@ -2,6 +2,7 @@
 #include "crt_shader_source.hpp"
 #include <SDL.h>
 #include <SDL_opengl.h>
+#include <fstream>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -10,8 +11,24 @@ namespace eb {
 namespace {
 template<class T> T proc(const char* name) {
     auto value = reinterpret_cast<T>(SDL_GL_GetProcAddress(name));
-    if (!value) throw std::runtime_error(std::string("CRT filter requires OpenGL 2.1: ") + name);
+    if (!value) throw std::runtime_error(std::string("Display filter requires OpenGL 2.1: ") + name);
     return value;
+}
+std::string read_fragment(const std::filesystem::path& path) {
+    std::error_code error;
+    if (!std::filesystem::is_regular_file(path, error))
+        throw std::runtime_error("Shader file not found or not a regular file");
+    std::ifstream input(path, std::ios::binary | std::ios::ate);
+    if (!input) throw std::runtime_error("Could not open shader file");
+    const auto bytes = input.tellg();
+    if (bytes <= 0 || bytes > 1024 * 1024)
+        throw std::runtime_error("Shader file must contain 1 byte to 1 MiB of GLSL text");
+    std::string source(static_cast<std::size_t>(bytes), '\0');
+    input.seekg(0);
+    if (!input.read(source.data(), bytes) || source.find('\0') != std::string::npos)
+        throw std::runtime_error("Could not read shader as GLSL text");
+    if (source.starts_with("\xef\xbb\xbf")) source.erase(0, 3);
+    return source;
 }
 }
 struct CrtFilter::Impl {
@@ -44,13 +61,13 @@ struct CrtFilter::Impl {
             GLint length{}; GetShaderiv(result, GL_INFO_LOG_LENGTH, &length);
             std::vector<char> log(length + 1); GetShaderInfoLog(result, length, nullptr, log.data());
             DeleteShader(result);
-            throw std::runtime_error(std::string("CRT shader compilation failed: ") + log.data());
+            throw std::runtime_error(std::string("Shader compilation failed: ") + log.data());
         }
         return result;
     }
-    void initialize() {
+    void initialize(const char* fragment) {
         static constexpr char vertex[] = "#version 120\nvarying vec2 UV; void main(){gl_Position=ftransform(); UV=gl_MultiTexCoord0.xy;}";
-        const auto frag = shader(GL_FRAGMENT_SHADER, crt_oled_fragment);
+        const auto frag = shader(GL_FRAGMENT_SHADER, fragment);
         GLuint vert{};
         try { vert = shader(GL_VERTEX_SHADER, vertex); }
         catch (...) { DeleteShader(frag); throw; }
@@ -60,11 +77,14 @@ struct CrtFilter::Impl {
         if (!ok) {
             GLint length{}; GetProgramiv(program, GL_INFO_LOG_LENGTH, &length);
             std::vector<char> log(length + 1); GetProgramInfoLog(program, length, nullptr, log.data());
-            throw std::runtime_error(std::string("CRT shader link failed: ") + log.data());
+            throw std::runtime_error(std::string("Shader link failed: ") + log.data());
         }
     }
 };
-CrtFilter::CrtFilter() : impl_(std::make_unique<Impl>()) { impl_->initialize(); }
+CrtFilter::CrtFilter() : impl_(std::make_unique<Impl>()) { impl_->initialize(crt_oled_fragment); }
+CrtFilter::CrtFilter(const std::filesystem::path& fragment_file) : impl_(std::make_unique<Impl>()) {
+    impl_->initialize(read_fragment(fragment_file).c_str());
+}
 CrtFilter::~CrtFilter() = default;
 void CrtFilter::draw(unsigned native_texture, int source_width, int source_height, bool direct_scene) {
     auto& gl = *impl_;
@@ -92,6 +112,13 @@ void CrtFilter::draw(unsigned native_texture, int source_width, int source_heigh
     gl.Uniform1i(gl.GetUniformLocation(gl.program, "DirectScene"), direct_scene);
     gl.Uniform2f(gl.GetUniformLocation(gl.program, "RasterSize"), source_width, source_height);
     gl.Uniform2f(gl.GetUniformLocation(gl.program, "OutputSize"), viewport[2], viewport[3]);
+    // A valid fragment may declare an incompatible uniform type. Keep the
+    // original game picture intact so the frontend can fall back immediately.
+    if (glGetError() != GL_NO_ERROR) {
+        gl.UseProgram(0);
+        glBindTexture(GL_TEXTURE_2D, 0);
+        throw std::runtime_error("Could not bind display shader uniforms");
+    }
     glBegin(GL_TRIANGLE_STRIP);
     glTexCoord2f(0, 1); glVertex2f(-1, -1);
     glTexCoord2f(1, 1); glVertex2f(1, -1);
@@ -100,6 +127,6 @@ void CrtFilter::draw(unsigned native_texture, int source_width, int source_heigh
     glEnd();
     gl.UseProgram(0);
     glBindTexture(GL_TEXTURE_2D, 0);
-    if (glGetError() != GL_NO_ERROR) throw std::runtime_error("OpenGL CRT filter failed");
+    if (glGetError() != GL_NO_ERROR) throw std::runtime_error("OpenGL display filter failed");
 }
 } // namespace eb

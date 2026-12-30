@@ -23,7 +23,7 @@ struct AssetCacheInfo {
 };
 
 enum class PanelAction {
-    ToggleFullscreen, SwitchEarthBound, SwitchMother2, ClearEarthBoundAssets, ClearMother2Assets
+    ToggleFullscreen, SwitchEarthBound, SwitchMother2, ClearEarthBoundAssets, ClearMother2Assets, ReloadShader
 };
 
 // A copied display snapshot: the panel has no access to mutable game hardware.
@@ -39,6 +39,7 @@ struct DebugDiagnostics {
     GameDebugSnapshot game_debug;
     std::array<AssetCacheInfo, 2> cache;
     std::string custom_asset_status;
+    std::string shader_error;
     std::vector<SaveStateSnapshotInfo> snapshots;
     std::string snapshot_status;
     bool snapshots_available = false;

@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <string>
 
 namespace eb {
 // Numeric values are persisted by the frontend; keep their order stable.
@@ -34,6 +35,8 @@ struct DisplaySettings {
     static bool valid_aspect(int value) { return value >= 0 && value <= int(AspectRatio::MacBookPro16); }
     AspectRatio aspect = AspectRatio::SixteenNine;
     float custom_aspect = 16.f / 9.f;
+    bool integer_scaling = false;
+    std::string shader_path;
 
     // Validate at the point of use as well as in the UI: callers may construct
     // settings directly, and a minimized window can report a zero drawable size.

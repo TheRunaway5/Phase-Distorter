@@ -323,6 +323,7 @@ int run_application(int argc, char **argv) {
             options.game = next->game;
             options.game_override = options.default_assets_only = true;
             options.display = next->display;
+            options.integer_scaling_override = options.shader_override = true;
             options.aspect_override = options.widescreen_override = options.flashing_override =
                 options.vrr_override = options.fps_override = options.interpolation_override = options.crt_override = options.direct_rendering_override = true;
             options.start_fullscreen = next->fullscreen;

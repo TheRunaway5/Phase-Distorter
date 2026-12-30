@@ -44,7 +44,7 @@ void FramePresenter::draw(std::span<const std::uint32_t, width * height> pixels,
 
 void FramePresenter::draw(std::span<const std::uint32_t> pixels, int source_width, int source_height,
                           int drawable_width, int drawable_height, double display_aspect,
-                          int top_inset_pixels) {
+                          int top_inset_pixels, bool integer_scaling) {
     // Check the dynamic span before conversion or allocation. This overload is
     // also used when the widescreen setting changes while the game is running.
     if (source_width <= 0 || source_height <= 0 || source_width > 4096 || source_height > 4096 ||
@@ -53,8 +53,8 @@ void FramePresenter::draw(std::span<const std::uint32_t> pixels, int source_widt
     if (display_aspect == 0) display_aspect = double(source_width) / source_height;
     if (!std::isfinite(display_aspect) || display_aspect <= 0)
         throw std::invalid_argument("Invalid display aspect ratio");
-    if (!begin_draw(drawable_width, drawable_height, display_aspect, top_inset_pixels)) return;
     source_width_ = source_width; source_height_ = source_height; direct_scene_ = false;
+    if (!begin_draw(drawable_width, drawable_height, display_aspect, top_inset_pixels, integer_scaling)) return;
     pixels_.resize(pixels.size() * 4);
     // Source words have a defined numeric ARGB layout. Extract channels instead
     // of uploading their machine-dependent in-memory byte representation.
@@ -89,16 +89,26 @@ void FramePresenter::draw(std::span<const std::uint32_t> pixels, int source_widt
     if (glGetError() != GL_NO_ERROR) throw std::runtime_error("OpenGL framebuffer presentation failed");
 }
 
-bool FramePresenter::begin_draw(int drawable_width, int drawable_height, double display_aspect, int top_inset_pixels) {
+bool FramePresenter::begin_draw(int drawable_width, int drawable_height, double display_aspect,
+                                int top_inset_pixels, bool integer_scaling) {
     drawable_width_ = drawable_width;
     drawable_height_ = drawable_height;
     if (drawable_width <= 0 || drawable_height <= 0) return false;
     // Keep capture dimensions at the full drawable size. Only the game's
     // viewport shrinks, leaving at least one row when a tiny window is resized.
     const int game_height = drawable_height - std::clamp(top_inset_pixels, 0, drawable_height - 1);
-    const double view_height_exact = std::min(double(game_height), double(drawable_width) / display_aspect);
-    const int view_width = std::min(drawable_width, int(std::lround(view_height_exact * display_aspect)));
-    const int view_height = std::min(game_height, int(std::lround(view_height_exact)));
+    // Use the actual canvas, not the requested ratio (e.g. 398x224 vs 16:9),
+    // so each source pixel covers exactly the same number of rows and columns.
+    const int scale = integer_scaling ? std::min(drawable_width / source_width_, game_height / source_height_) : 0;
+    int view_width, view_height;
+    if (scale > 0) {
+        view_width = source_width_ * scale;
+        view_height = source_height_ * scale;
+    } else {
+        const double view_height_exact = std::min(double(game_height), double(drawable_width) / display_aspect);
+        view_width = std::clamp(int(std::lround(view_height_exact * display_aspect)), 1, drawable_width);
+        view_height = std::clamp(int(std::lround(view_height_exact)), 1, game_height);
+    }
     // Reestablish our GL state each frame because the ImGui overlay uses the
     // same context. Clear the entire back buffer before applying letterboxing.
     glDisable(GL_DEPTH_TEST);
@@ -127,7 +137,7 @@ bool FramePresenter::begin_draw(int drawable_width, int drawable_height, double 
 }
 
 bool FramePresenter::draw_scene(const DirectScenePicture& picture, int drawable_width, int drawable_height,
-                                double display_aspect, int top_inset_pixels) {
+                                double display_aspect, int top_inset_pixels, bool integer_scaling) {
     if (!picture.artwork) return false;
     const auto& scene = *picture.artwork;
     GLint depth{}, stencil{};
@@ -138,8 +148,8 @@ bool FramePresenter::draw_scene(const DirectScenePicture& picture, int drawable_
         throw std::invalid_argument("Invalid source scene atlas");
     if (display_aspect == 0) display_aspect = double(scene.width) / height;
     if (!std::isfinite(display_aspect) || display_aspect <= 0) throw std::invalid_argument("Invalid scene aspect");
-    if (!begin_draw(drawable_width, drawable_height, display_aspect, top_inset_pixels)) return true;
     source_width_ = scene.width; source_height_ = height; direct_scene_ = true;
+    if (!begin_draw(drawable_width, drawable_height, display_aspect, top_inset_pixels, integer_scaling)) return true;
     // Rebind explicitly: retained fixed-function texture state can otherwise
     // sample black on repeated alpha-tested draws (also covered by readback).
     glBindTexture(GL_TEXTURE_2D, 0);
@@ -224,7 +234,12 @@ bool FramePresenter::draw_scene(const DirectScenePicture& picture, int drawable_
 void FramePresenter::apply_crt(bool enabled) {
     if (!enabled || drawable_width_ <= 0 || drawable_height_ <= 0) return;
     if (!crt_) crt_ = std::make_unique<CrtFilter>();
-    crt_->draw(texture_, source_width_, source_height_, direct_scene_);
+    apply_filter(*crt_);
+}
+
+void FramePresenter::apply_filter(CrtFilter& filter) {
+    if (drawable_width_ > 0 && drawable_height_ > 0)
+        filter.draw(texture_, source_width_, source_height_, direct_scene_);
 }
 
 void FramePresenter::prepare_scene_effects() {

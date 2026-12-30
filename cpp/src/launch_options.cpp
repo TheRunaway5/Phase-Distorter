@@ -78,6 +78,9 @@ LaunchOptions parse_options(int argc, char **argv) {
                          "  --wav FILE         Record DSP output as 32 kHz stereo PCM WAV\n"
                          "  --no-audio         Disable the playback device (DSP still runs)\n"
                          "  --scale N          Initial window pixel scale, 1 through 8\n"
+                         "  --integer-scaling / --no-integer-scaling  Center whole pixel multiples or fit (default)\n"
+                         "  --shader FILE      Apply a GLSL 1.20 fragment shader instead of the built-in filter\n"
+                         "  --no-shader        Clear the selected custom shader\n"
                          "  --fullscreen       Start in desktop fullscreen mode\n"
                          "  --fps N            Presentation limit: 60 (native), 61..300, or 0 (uncapped)\n"
                          "  --direct-rendering Draw source artwork at higher rates (default)\n"
@@ -124,6 +127,15 @@ LaunchOptions parse_options(int argc, char **argv) {
         } else if (arg == "--crt" || arg == "--no-crt") {
             options.display.crt_filter = arg == "--crt";
             options.crt_override = true;
+        } else if (arg == "--integer-scaling" || arg == "--no-integer-scaling") {
+            options.display.integer_scaling = arg == "--integer-scaling";
+            options.integer_scaling_override = true;
+        } else if (arg == "--shader" || arg == "--no-shader") {
+            options.display.shader_path = arg == "--shader" ? next() : "";
+            const auto &path = options.display.shader_path;
+            if (arg == "--shader" && (path.empty() || path.find_first_of("\r\n") != std::string::npos))
+                throw std::runtime_error("--shader requires a single file path");
+            options.shader_override = true;
         } else if (arg == "--fps") {
             const auto limit = parse_unsigned_integer(next(), arg);
             if (limit > 300 || (limit != 0 && limit < 60))

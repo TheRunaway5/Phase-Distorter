@@ -127,12 +127,15 @@ void verify(SDL_Window* window, SDL_GLContext context, const std::string& prefix
         const int menu_offset = int(panel.menu_height());
         click(window, panel, draw, 43, 100 + menu_offset);
         require(!settings.widescreen, "Clicking widescreen checkbox did not update display choice");
+        click(window, panel, draw, 160, 100 + menu_offset);
+        require(settings.integer_scaling, "Integer scaling could not be enabled without widescreen");
         // The filter remains available at native aspect ratio. Exercise actual
         // mouse input so disabled UI scopes cannot accidentally capture it.
         click(window, panel, draw, 43, 168 + menu_offset);
         require(settings.reduce_flashing, "Photosensitivity filter could not be enabled without widescreen");
         click(window, panel, draw, 43, 100 + menu_offset);
         require(settings.widescreen, "Clicking widescreen checkbox did not restore display choice");
+        require(settings.integer_scaling, "Changing widescreen cleared integer scaling");
         require(settings.reduce_flashing, "Widescreen toggle cleared the photosensitivity filter");
         require(stats.frames == 1234 && stats.cpu_state == "CPU read-only diagnostic snapshot",
             "Panel altered read-only diagnostics");
@@ -155,8 +158,9 @@ void verify(SDL_Window* window, SDL_GLContext context, const std::string& prefix
         // The console-effects explanation wraps to two lines in this fixed
         // 480-pixel panel; exercise the actual controls below that text.
         click(window, panel, draw, 100, 243 + menu_offset);
-        require(!settings.reduce_flashing && !settings.widescreen && settings.aspect == eb::AspectRatio::SixteenNine,
-            "Restore game display did not reset the photosensitivity filter and aspect preferences");
+        require(!settings.reduce_flashing && !settings.integer_scaling && !settings.widescreen &&
+                settings.aspect == eb::AspectRatio::SixteenNine,
+            "Restore game display did not reset the photosensitivity, scaling and aspect preferences");
         click(window, panel, draw, 43, 282 + menu_offset);
         require(settings.variable_refresh, "VRR checkbox did not enable the saved display preference");
         click(window, panel, draw, 43, 282 + menu_offset);
@@ -183,6 +187,21 @@ void verify(SDL_Window* window, SDL_GLContext context, const std::string& prefix
         click(window, panel, draw, 100, 243 + menu_offset);
         require(settings.frame_limit == 60 && settings.direct_rendering && settings.interpolate_frames && !settings.variable_refresh && !settings.crt_filter,
             "Restore game display did not restore native presentation defaults");
+        char shader_path[] = "Local shaders/example.frag";
+        SDL_Event drop{};
+        drop.type = SDL_DROPFILE;
+        drop.drop.file = shader_path;
+        panel.process_event(drop);
+        draw();
+        require(settings.shader_path.empty() && !panel.take_action(), "Dropping a file automatically ran a shader");
+        click(window, panel, draw, 60, 476 + menu_offset);
+        require(settings.shader_path == shader_path && panel.take_action() == eb::PanelAction::ReloadShader,
+            "Load did not select the dropped shader path");
+        click(window, panel, draw, 60, 476 + menu_offset);
+        require(panel.take_action() == eb::PanelAction::ReloadShader, "Reload ignored the current shader");
+        click(window, panel, draw, 160, 476 + menu_offset);
+        require(settings.shader_path.empty() && panel.take_action() == eb::PanelAction::ReloadShader,
+            "Clear did not disable the custom shader");
         panel.process_event(key(window, SDLK_F1));
         require(!panel.visible(), "F1 did not close visible panel");
     }

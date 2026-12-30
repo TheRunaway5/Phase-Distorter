@@ -34,18 +34,21 @@ public:
     // Keeping these separate permits an exact ratio after rounding canvas width.
     // The optional inset reserves drawable pixels above the complete picture for
     // a menu bar. Capture still includes the full window and subsequent UI draws.
+    // Integer scaling uses square pixels at the largest fitting whole multiple.
+    // A drawable smaller than the source falls back to normal aspect fitting.
     void draw(std::span<const std::uint32_t> pixels, int source_width, int source_height,
               int drawable_width, int drawable_height, double display_aspect = 0,
-              int top_inset_pixels = 0);
+              int top_inset_pixels = 0, bool integer_scaling = false);
     // Draw source primitives at drawable resolution. False means this context
     // has no depth/stencil storage for a plain scene. Effect scenes have their
     // own depth/stencil attachments and never take that fallback.
     bool draw_scene(const DirectScenePicture& picture, int drawable_width, int drawable_height,
-                    double display_aspect = 0, int top_inset_pixels = 0);
+                    double display_aspect = 0, int top_inset_pixels = 0, bool integer_scaling = false);
     // Reads the back buffer before swap, including letterboxing and UI overlays.
     FrameImage capture() const;
     // Apply to the last game draw before drawing any overlay. Disabled is free.
     void apply_crt(bool enabled);
+    void apply_filter(CrtFilter& filter);
     // Warm both shader paths before starting the simulation/audio clock.
     // Draws a tiny black startup picture; call before normal presentation.
     void prepare_crt();
@@ -65,6 +68,6 @@ private:
     // Reused RGBA upload storage; conversion avoids host-endianness assumptions.
     std::vector<std::uint8_t> pixels_;
     std::vector<float> scene_vertices_;
-    bool begin_draw(int drawable_width, int drawable_height, double aspect, int top_inset);
+    bool begin_draw(int drawable_width, int drawable_height, double aspect, int top_inset, bool integer_scaling);
 };
 } // namespace eb

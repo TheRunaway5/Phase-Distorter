@@ -115,6 +115,7 @@ struct DesktopDisplay::Impl {
             presenter_ = std::make_unique<eb::FramePresenter>();
             presenter_->prepare_scene_effects();
             if (settings_.crt_filter) presenter_->prepare_crt();
+            reload_shader();
             input_ = std::make_unique<DesktopInput>();
             input_->configure(controller_settings_);
             std::cout << "OpenGL: " << glGetString(GL_VERSION) << " / " << glGetString(GL_RENDERER) << '\n';
@@ -257,10 +258,18 @@ struct DesktopDisplay::Impl {
             ? picture.fixed_aspect
             : settings_.target_aspect(drawable_width, std::max(1, drawable_height - top_inset));
         if (!picture.scene ||
-            !presenter_->draw_scene(*picture.scene, drawable_width, drawable_height, aspect, top_inset))
+            !presenter_->draw_scene(*picture.scene, drawable_width, drawable_height, aspect, top_inset,
+                                    settings_.integer_scaling))
             presenter_->draw(picture.pixels, int(picture.width), height, drawable_width, drawable_height,
-                             aspect, top_inset);
-        presenter_->apply_crt(settings_.crt_filter);
+                             aspect, top_inset, settings_.integer_scaling);
+        if (custom_shader_) {
+            try {
+                presenter_->apply_filter(*custom_shader_);
+            } catch (const std::exception &error) {
+                disable_shader(error);
+            }
+        }
+        if (!custom_shader_) presenter_->apply_crt(settings_.crt_filter);
         if (panel_) {
             // Copy observations rather than exposing mutable hardware to the UI.
             // Formatting full register strings is only needed for a visible panel.
@@ -286,6 +295,7 @@ struct DesktopDisplay::Impl {
                                                   ". Cache controls below only manage the default packs. "
                                                   "Switching uses the selected game's default cache.";
             if (panel_->visible()) {
+                diagnostics.shader_error = shader_error_;
                 diagnostics.cpu_state = session.cpu_state;
                 diagnostics.spc_state = session.audio_cpu_state;
                 diagnostics.controller = input_->controller_snapshot();
@@ -359,10 +369,34 @@ struct DesktopDisplay::Impl {
         }
     }
 
+    void disable_shader(const std::exception &error) {
+        custom_shader_.reset();
+        shader_error_ = error.what();
+        std::cerr << "Custom shader disabled (" << settings_.shader_path << "): " << shader_error_ << '\n';
+    }
+
+    void reload_shader() {
+        custom_shader_.reset();
+        shader_error_.clear();
+        if (settings_.shader_path.empty()) return;
+        try {
+            const auto path = std::filesystem::absolute(native_path(settings_.shader_path));
+            const auto text = path.u8string();
+            settings_.shader_path.assign(text.begin(), text.end());
+            custom_shader_ = std::make_unique<CrtFilter>(path);
+        } catch (const std::exception &error) {
+            disable_shader(error);
+        }
+    }
+
     void handle_panel_action() {
         const auto action = panel_->take_action();
         if (!action)
             return;
+        if (*action == eb::PanelAction::ReloadShader) {
+            reload_shader();
+            return;
+        }
         if (*action == eb::PanelAction::ToggleFullscreen) {
             toggle_fullscreen();
             return;
@@ -397,6 +431,7 @@ struct DesktopDisplay::Impl {
         // same path handles both normal destruction and partial construction.
         input_.reset();
         panel_.reset();
+        custom_shader_.reset();
         presenter_.reset();
         if (context_)
             SDL_GL_DeleteContext(context_);
@@ -412,6 +447,8 @@ struct DesktopDisplay::Impl {
     SDL_GLContext context_ = nullptr;
     std::unique_ptr<DesktopInput> input_;
     std::unique_ptr<eb::FramePresenter> presenter_;
+    std::unique_ptr<CrtFilter> custom_shader_;
+    std::string shader_error_;
     std::unique_ptr<eb::DebugPanel> panel_;
     eb::GameDebugSnapshot debug_snapshot_;
     eb::DisplaySettings &settings_;

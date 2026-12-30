@@ -19,6 +19,15 @@
 #include <vector>
 
 namespace eb {
+namespace {
+template<std::size_t N> void set_text(std::array<char, N>& buffer, const std::string& text) {
+    // ImGui edits fixed buffers in place. Reserve a terminating NUL.
+    const auto count = std::min(text.size(), N - 1);
+    std::copy_n(text.data(), count, buffer.data());
+    buffer[count] = 0;
+}
+} // namespace
+
 struct DebugPanel::Impl {
     // Each panel owns its ImGui context and explicitly selects it before use.
     ImGuiContext* context{};
@@ -35,6 +44,8 @@ struct DebugPanel::Impl {
     std::optional<PanelAction> action, confirmation;
     unsigned confirmation_cache{};
     std::string action_status;
+    std::array<char, 4096> shader_input{};
+    bool shader_input_initialized{};
     std::array<char, 129> snapshot_name{};
     std::string selected_snapshot, delete_snapshot, snapshot_status;
     std::optional<SaveStateSnapshotRequest> snapshot_action;
@@ -81,6 +92,15 @@ DebugPanel::~DebugPanel() {
 bool DebugPanel::process_event(const SDL_Event& event) {
     ImGui::SetCurrentContext(impl_->context);
     ImGui_ImplSDL2_ProcessEvent(&event);
+    if (visible() && event.type == SDL_DROPFILE && event.drop.file) {
+        // Stage a dropped path only. Loading a shader requires an explicit click.
+        const std::string path = event.drop.file;
+        if (path.size() < impl_->shader_input.size() && path.find_first_of("\r\n") == std::string::npos) {
+            set_text(impl_->shader_input, path);
+            impl_->shader_input_initialized = true;
+        }
+        return true;
+    }
     // Use key transitions, not repeat events, for toggle actions. Consuming F1
     // on both down/up also keeps it from leaking into any gameplay handler.
     if (event.type == SDL_KEYDOWN && event.key.keysym.sym == SDLK_F1) {
@@ -175,7 +195,7 @@ void DebugPanel::draw(DisplaySettings& settings, const DebugDiagnostics& diagnos
         const float margin = std::min(18.0f, std::min(display.x, display.y) * 0.04f);
         const ImVec2 available(std::max(1.0f, display.x - 2 * margin), std::max(1.0f, display.y - impl_->menu_height - 2 * margin));
         ImGui::SetNextWindowPos(ImVec2(margin, impl_->menu_height + margin), ImGuiCond_Appearing);
-        ImGui::SetNextWindowSize(ImVec2(std::min(480.0f, available.x), std::min(410.0f, available.y)), ImGuiCond_FirstUseEver);
+        ImGui::SetNextWindowSize(ImVec2(std::min(480.0f, available.x), std::min(560.0f, available.y)), ImGuiCond_FirstUseEver);
         ImGui::SetNextWindowSizeConstraints(ImVec2(std::min(180.0f, available.x), std::min(140.0f, available.y)), available);
         if (impl_->focus_next_frame) {
             ImGui::SetNextWindowFocus();
@@ -187,7 +207,12 @@ void DebugPanel::draw(DisplaySettings& settings, const DebugDiagnostics& diagnos
             if (ImGui::BeginTabBar("Control panel tabs")) {
                 if (ImGui::BeginTabItem("Display")) {
                     ImGui::Spacing();
+                    const bool narrow = ImGui::GetContentRegionAvail().x < 280.0f;
                     ImGui::Checkbox("Widescreen", &settings.widescreen);
+                    if (!narrow) ImGui::SameLine();
+                    ImGui::Checkbox("Integer scaling", &settings.integer_scaling);
+                    if (ImGui::IsItemHovered())
+                        ImGui::SetTooltip("Keep pixels square and add black borders as needed.\nSmall windows shrink the picture to fit.");
                     ImGui::BeginDisabled(!settings.widescreen);
                     constexpr std::array<const char*, 11> labels{
                         "Game (256:224)", "4:3", "16:10 (Steam Deck / Mac)", "16:9", "21:9", "Window", "Custom",
@@ -202,7 +227,6 @@ void DebugPanel::draw(DisplaySettings& settings, const DebugDiagnostics& diagnos
                     // Keep the combo index local: the saved enum is not assumed
                     // to be a valid array subscript after loading preferences.
                     const auto index = current == values.end() ? 0 : current - values.begin();
-                    const bool narrow = ImGui::GetContentRegionAvail().x < 280.0f;
                     // Stack labels on narrow windows so every control remains
                     // reachable without requiring a larger desktop resolution.
                     if (narrow) ImGui::TextUnformatted("Aspect ratio");
@@ -231,7 +255,11 @@ void DebugPanel::draw(DisplaySettings& settings, const DebugDiagnostics& diagnos
                     ImGui::Checkbox("Photosensitivity filter", &settings.reduce_flashing);
                     ImGui::TextWrapped("Uses console brightness with temporal smoothing for PSI effects and Giygas.");
                     ImGui::Spacing();
-                    if (ImGui::Button("Restore game display")) settings = DisplaySettings{};
+                    if (ImGui::Button("Restore game display")) {
+                        if (!settings.shader_path.empty()) impl_->action = PanelAction::ReloadShader;
+                        impl_->shader_input[0] = '\0';
+                        settings = DisplaySettings{};
+                    }
                     ImGui::Spacing();
                     ImGui::Checkbox("Variable refresh rate (VRR)", &settings.variable_refresh);
                     if (ImGui::IsItemHovered())
@@ -261,9 +289,38 @@ void DebugPanel::draw(DisplaySettings& settings, const DebugDiagnostics& diagnos
                     }
                     ImGui::EndDisabled();
                     ImGui::Spacing();
+                    const bool custom_shader = !settings.shader_path.empty() && diagnostics.shader_error.empty();
+                    ImGui::BeginDisabled(custom_shader);
                     ImGui::Checkbox("CRT Filter", &settings.crt_filter);
                     if (ImGui::IsItemHovered())
                         ImGui::SetTooltip("Flat CRT-Lottes Fast filter: scanlines and aperture-grille detail.\nBrightness compensated for OLED. No curvature or temporal ghosting.");
+                    ImGui::EndDisabled();
+                    ImGui::SeparatorText("Custom shader");
+                    if (!impl_->shader_input_initialized) {
+                        set_text(impl_->shader_input, settings.shader_path);
+                        impl_->shader_input_initialized = true;
+                    }
+                    ImGui::SetNextItemWidth(-1);
+                    const bool enter = ImGui::InputTextWithHint("##Shader path", "Paste or drop a GLSL 1.20 fragment file",
+                        impl_->shader_input.data(), impl_->shader_input.size(), ImGuiInputTextFlags_EnterReturnsTrue);
+                    ImGui::BeginDisabled(!impl_->shader_input[0]);
+                    if ((ImGui::Button("Load / Reload") || enter) && impl_->shader_input[0]) {
+                        settings.shader_path = impl_->shader_input.data();
+                        impl_->action = PanelAction::ReloadShader;
+                    }
+                    ImGui::EndDisabled();
+                    if (!narrow) ImGui::SameLine();
+                    ImGui::BeginDisabled(settings.shader_path.empty() && !impl_->shader_input[0]);
+                    if (ImGui::Button("Clear")) {
+                        settings.shader_path.clear();
+                        impl_->shader_input[0] = '\0';
+                        impl_->action = PanelAction::ReloadShader;
+                    }
+                    ImGui::EndDisabled();
+                    if (!diagnostics.shader_error.empty())
+                        ImGui::TextWrapped("Custom shader disabled. %s", diagnostics.shader_error.c_str());
+                    else if (custom_shader)
+                        ImGui::TextWrapped("Using %s in place of the CRT filter.", settings.shader_path.c_str());
                     ImGui::TextDisabled("F1 or Escape closes this panel.");
                     ImGui::TextWrapped("The game continues while this panel is open. Close it to resume controls.");
                     ImGui::EndTabItem();
@@ -561,12 +618,6 @@ std::filesystem::path native_path(const std::string& path) {
 std::string path_text(const std::filesystem::path& path) {
     const auto text = path.u8string();
     return std::string(text.begin(), text.end());
-}
-template<std::size_t N> void set_text(std::array<char, N>& buffer, const std::string& text) {
-    // ImGui edits fixed buffers in place; always reserve a terminating NUL.
-    const auto count = std::min(text.size(), N - 1);
-    std::copy_n(text.data(), count, buffer.data());
-    buffer[count] = 0;
 }
 } // namespace
 

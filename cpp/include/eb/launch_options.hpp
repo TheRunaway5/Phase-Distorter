@@ -26,6 +26,8 @@ struct LaunchOptions {
     // unspecified values without undoing a user's command-line override.
     bool aspect_override = false;
     bool widescreen_override = false;
+    bool integer_scaling_override = false;
+    bool shader_override = false;
     bool flashing_override = false;
     bool crt_override = false;
     bool vrr_override = false;

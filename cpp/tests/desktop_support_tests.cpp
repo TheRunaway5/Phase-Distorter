@@ -87,6 +87,16 @@ void option_contract() {
     require(!defaults.display.crt_filter && options({"--crt"}).display.crt_filter &&
                 !options({"--crt", "--no-crt"}).display.crt_filter && options({"--crt"}).crt_override,
             "CRT CLI toggle or default failed");
+    const auto integer = options({"--integer-scaling", "--scale", "2"});
+    require(!defaults.display.integer_scaling && !defaults.integer_scaling_override &&
+                integer.display.integer_scaling && integer.integer_scaling_override && integer.scale == 2 &&
+                !options({"--integer-scaling", "--no-integer-scaling"}).display.integer_scaling,
+            "Integer scaling CLI toggle, initial window scale or default failed");
+    const auto shader = options({"--shader", "shaders/Warm colors.frag"});
+    require(defaults.display.shader_path.empty() && !defaults.shader_override && shader.shader_override &&
+                shader.display.shader_path == "shaders/Warm colors.frag" &&
+                options({"--shader", "first.frag", "--no-shader"}).display.shader_path.empty(),
+            "Custom shader selection or clearing failed");
     const auto direct = options({"--direct-rendering"});
     require(direct.display.direct_rendering && !direct.display.interpolate_frames && direct.direct_rendering_override,
             "Direct scene CLI mode failed");
@@ -110,6 +120,7 @@ void option_contract() {
              {"--buttons", "65536"},
              {"--scale", "0"},
              {"--scale", "9"},
+             {"--shader"}, {"--shader", ""}, {"--shader", "one\ntwo"},
              {"--fps", "59"},
              {"--fps", "301"},
              {"--aspect", "16:9garbage"},
@@ -127,6 +138,8 @@ void preference_contract(const std::filesystem::path &directory) {
     saved.interpolate_frames = false;
     saved.direct_rendering = false;
     saved.experimental_frame_pacing = true;
+    saved.integer_scaling = true;
+    saved.shader_path = R"(C:\Game Files\slightly "warmer".frag)";
     saved.aspect = eb::AspectRatio::Custom;
     saved.custom_aspect = 3.25f;
     eb::store_display_settings(path_text(path), saved, eb::GameVersion::JP);
@@ -135,29 +148,32 @@ void preference_contract(const std::filesystem::path &directory) {
     require(game == eb::GameVersion::JP && restored.widescreen && restored.reduce_flashing &&
                 restored.variable_refresh && restored.crt_filter && restored.frame_limit == 240 && !restored.interpolate_frames && !restored.direct_rendering &&
                 restored.aspect == eb::AspectRatio::Custom && restored.custom_aspect == 3.25f &&
-                restored.experimental_frame_pacing,
+                restored.experimental_frame_pacing && restored.integer_scaling && restored.shader_path == saved.shader_path,
             "Display preferences did not roundtrip on a UTF-8 path");
     auto launch = options({"--config", path_text(path), "--game", "us", "--no-widescreen", "--no-vrr",
-                           "--fps", "0", "--interpolation", "--no-crt", "--no-reduce-flashing", "--aspect", "4:3"});
+                           "--fps", "0", "--interpolation", "--no-crt", "--no-reduce-flashing",
+                           "--no-integer-scaling", "--no-shader", "--aspect", "4:3"});
     auto resolved = eb::resolve_display_settings(launch, game);
     require(game == eb::GameVersion::US && resolved.widescreen && !resolved.variable_refresh &&
                 !resolved.reduce_flashing && !resolved.crt_filter && resolved.frame_limit == 0 && resolved.interpolate_frames &&
-                resolved.aspect == eb::AspectRatio::FourThree,
+                resolved.aspect == eb::AspectRatio::FourThree && !resolved.integer_scaling && resolved.shader_path.empty(),
             "CLI overrides did not win over saved preferences in argument order");
     launch = options({"--config", path_text(path), "--no-vrr"});
     resolved = eb::resolve_display_settings(launch, game);
     require(game == eb::GameVersion::JP && resolved.widescreen && resolved.reduce_flashing &&
                 !resolved.variable_refresh && resolved.crt_filter && resolved.frame_limit == 240 && !resolved.interpolate_frames &&
-                resolved.custom_aspect == 3.25f && resolved.experimental_frame_pacing,
+                resolved.custom_aspect == 3.25f && resolved.experimental_frame_pacing && resolved.integer_scaling &&
+                resolved.shader_path == saved.shader_path,
             "Unspecified CLI settings overwrote saved preferences");
-    write_file(path, "widescreen 7\nvariable_refresh yes\nframe_limit 999\ninterpolate_frames 2\n"
+    write_file(path, "shader_path \"unterminated\nwidescreen 7\nvariable_refresh yes\nframe_limit 999\ninterpolate_frames 2\n"
                      "crt_filter nope\naspect -1\ncustom_aspect nan\ngame other\nunknown 12\nreduce_flashing 1\n"
-                     "experimental_frame_pacing yes\n");
+                     "experimental_frame_pacing yes\ninteger_scaling 2\n");
     game = eb::GameVersion::JP;
     const auto recovered = eb::load_display_settings(path_text(path), game);
     require(!recovered.widescreen && !recovered.crt_filter && !recovered.variable_refresh && recovered.frame_limit == 60 &&
                 recovered.interpolate_frames && recovered.aspect == eb::AspectRatio::SixteenNine &&
-                recovered.reduce_flashing && !recovered.experimental_frame_pacing && game == eb::GameVersion::JP,
+                recovered.reduce_flashing && !recovered.experimental_frame_pacing && !recovered.integer_scaling &&
+                recovered.shader_path.empty() && game == eb::GameVersion::JP,
             "Malformed preferences did not retain defaults and valid independent fields");
 }
 void sixteen_ten_contract(const std::filesystem::path &directory) {
