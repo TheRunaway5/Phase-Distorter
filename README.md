@@ -19,6 +19,27 @@ Saturn artwork.
 [Controls](#controls-and-display) · [Building](#building-from-source) ·
 [Saves](#saves-settings-and-updating) · [Troubleshooting](#troubleshooting)
 
+## Changes since 0.5
+
+These changes require a [build from source](#building-from-source). The 0.5
+downloads and the prebuilt launchers still contain the earlier code.
+
+* Widescreen room loading now handles a stale enemy count after a map reset.
+  This fixes missing objects after resting at the Good Night Bench in Dungeon Man.
+* At 120 FPS the renderer spaces out frames after a slow game update. The
+  game and audio clocks keep their original rates.
+* **F1 → Display → Integer scaling** centers the largest whole-number
+  enlargement that fits, with borders when needed. Turn off the CRT filter
+  for sharp pixels. If the window is smaller than the source, the picture
+  scales down to fit. You can also pass `--integer-scaling`.
+* **F1 → Display → Custom shader** accepts a path or a dropped shader file.
+  See the [GLSL guide and example](cpp/docs/custom-shaders.md).
+* [Portable mode](#portable-mode) keeps game data with the application.
+* Use `--msu-dir PATH` for [local MSU-1 PCM tracks](cpp/docs/msu-audio.md).
+  Tracks without a replacement use the game's own audio.
+* Use `--party-name 1:George` for an optional [US party display name](cpp/docs/party-names.md)
+  of up to six letters. The original save format stays intact.
+
 ## Screenshots
 
 Expanded scenery and original pixel art at **16:9, 21:9 and 32:9**, with the
@@ -636,6 +657,21 @@ project folder does not remove default saves, imported packs, or preferences.
 A fresh download may therefore play immediately if your external user-data
 directory already contains an imported pack from an earlier run. That does not
 mean the new directory or release ZIP contains game assets.
+
+### Portable mode
+
+In builds after 0.5, create an empty file named `portable.txt` beside the
+executable, or launch with `--portable`. On macOS put the marker beside the
+`.app` bundle. Choose a writable folder. The application creates `portable/`
+next to it and uses that folder for imported assets, battery saves, settings,
+controller mappings and snapshots. Explicit file paths still take precedence.
+
+Portable mode starts with separate data. To continue an existing game, close
+the application, back up the files in the default directory above, and copy
+the ones you want into `portable/` with the same layout. When moving or
+updating the application, keep the marker and the entire `portable/` folder.
+To switch back, remove the marker and omit `--portable`. The application
+doesn't copy or merge the two sets of files automatically.
 
 ## Troubleshooting
 
