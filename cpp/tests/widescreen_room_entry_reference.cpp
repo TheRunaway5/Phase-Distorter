@@ -11,6 +11,8 @@
 #include <memory>
 #include <set>
 #include <stdexcept>
+#include <string>
+#include <string_view>
 #include <vector>
 
 namespace {
@@ -18,9 +20,11 @@ using namespace eb;
 unsigned word(const SnesBus &bus, unsigned at) {
   return bus.work_ram[at] | unsigned(bus.work_ram[at + 1]) << 8;
 }
-std::vector<unsigned> enter(const GameAssets &assets, unsigned width, bool stairs, bool twoson = false) {
-  const unsigned x = twoson ? 1856 : stairs ? 7448 : 7552,
-                 y = twoson ? 6568 : stairs ? 1000 : 344;
+enum class Route { Home, Stairs, Road, Store };
+std::vector<unsigned> enter(const GameAssets &assets, unsigned width, Route route) {
+  const bool stairs = route == Route::Stairs, store = route == Route::Store, road = route == Route::Road;
+  const unsigned x = store ? 1688 : road ? 1856 : stairs ? 7448 : 7552,
+                 y = store ? 6584 : road ? 6568 : stairs ? 1000 : 344;
   auto owned = std::make_unique<SnesBus>(assets.image, assets.version, true);
   auto &bus = *owned;
   Spc700AudioCpu audio(bus); SnesAudioDsp dsp(audio); MainCpu65816 cpu(bus);
@@ -36,20 +40,76 @@ std::vector<unsigned> enter(const GameAssets &assets, unsigned width, bool stair
   const bool jp = assets.version == GameVersion::JP;
   const unsigned enabled = jp ? 0x4dde : 0x4a58, npc = jp ? 0x3098 : 0x2c9a;
   const auto &p = source_profile(assets.version);
-  while (bus.completed_frames < 2200) {
+  const auto advance = [&](unsigned buttons) {
     const auto frame = bus.completed_frames;
-    const bool ready = word(bus, enabled) == 0xffff && word(bus, p.party_state.leader_x) == x;
-    bus.set_buttons(!ready && frame >= 660 && frame < 1800 && frame % 60 < 5 ? 0x1080 : 0);
+    bus.set_buttons(buttons);
     for (unsigned steps = 0; bus.completed_frames == frame; ++steps) {
       if (steps > 2000000 || cpu.is_stopped) throw std::runtime_error("Room entry stalled: " + cpu.describe_registers());
       cpu.advance_gameplay(1000000);
     }
     (void)dsp.take_stereo_samples();
+  };
+  while (bus.completed_frames < 2200) {
+    const auto frame = bus.completed_frames;
+    const bool ready = word(bus, enabled) == 0xffff && word(bus, p.party_state.leader_x) == x;
+    advance(!ready && frame >= 660 && frame < 1800 && frame % 60 < 5 ? 0x1080 : 0);
   }
-  if (twoson) {
+  if (road || store) {
     if (word(bus, enabled) != 0xffff || word(bus, p.party_state.leader_x) != x ||
         word(bus, p.party_state.leader_y) != y)
       throw std::runtime_error("Synthetic Continue did not enter Twoson");
+  }
+  if (store) {
+    // #17. Enter through the actual street door, walk the returns clerk past
+    // the left edge of the native view, then come back and use Talk/Check.
+    constexpr unsigned left = 0x0200, right = 0x0100, up = 0x0800, talk = 0x0020;
+    const auto require = [&](bool success, const std::string &reason) {
+      if (!success) throw std::runtime_error(assets.title + " Twoson store width=" + std::to_string(width) +
+          " frame=" + std::to_string(bus.completed_frames) + ": " + reason);
+    };
+    const auto role_for = [&](unsigned id) {
+      unsigned role = 0;
+      while (role < 30 && word(bus, npc + 2 * role) != id) ++role;
+      require(role < 30, "missing NPC " + std::to_string(id));
+      return role;
+    };
+    const auto hold = [&](unsigned buttons, unsigned frames) {
+      for (unsigned i = 0; i < frames; ++i) advance(buttons);
+    };
+    hold(up, 64);
+    hold(0, 180);
+    require(word(bus, p.party_state.leader_x) == 7256 && word(bus, p.party_state.leader_y) == 7512,
+            "did not reach the first floor through entrance 169");
+    const auto clerk = [&](unsigned id) {
+      const auto actor = bus.native_sprite_runtime()->snapshot(role_for(id) * 2);
+      require(actor && actor->image, "missing sprite for NPC " + std::to_string(id));
+      return *actor;
+    };
+    const auto returns = clerk(288), tickets = clerk(289);
+    const auto walk = [&](unsigned buttons, unsigned frames) {
+      for (unsigned i = 0; i < frames; ++i) {
+        advance(buttons);
+        require(clerk(288).id == returns.id && clerk(289).id == tickets.id, "clerk was despawned");
+      }
+    };
+    walk(left, 122);
+    require(word(bus, p.party_state.leader_x) < 7100, "did not approach the returns clerk");
+    walk(right, 115);
+    require(word(bus, p.wram_background_scroll.layer1_x) > 7088 + 8, "did not cross the native left edge");
+    walk(left, 115);
+    walk(up, 30);
+    walk(0, 5);
+    // INTERACTING_NPC_ID, INTERACTING_NPC_ENTITY and CURRENT_FOCUS_WINDOW.
+    const unsigned target = jp ? 0x60e8 : 0x5d62, focus = jp ? 0x8c96 : 0x8958;
+    require(word(bus, focus) == 0xffff, "unexpected window before Talk");
+    hold(talk, 5);
+    hold(0, 118);
+    require(word(bus, target) == 288 && word(bus, target + 2) == role_for(288) && word(bus, focus) == 1,
+            "Talk did not select the returns clerk and open the dialogue window");
+    std::cout << assets.title << " Twoson store width=" << width << " both clerks retained, returns dialogue opened\n";
+    return {};
+  }
+  if (road) {
     std::set<std::uint64_t> generations;
     unsigned births = 0, minimum_x = x, maximum_x = x;
     const auto observe = [&](bool initial) {
@@ -78,13 +138,7 @@ std::vector<unsigned> enter(const GameAssets &assets, unsigned width, bool stair
     const auto start = bus.completed_frames;
     while (bus.completed_frames < start + 1600) {
       const auto frame = bus.completed_frames;
-      bus.set_buttons(frame - start < 400 || frame - start >= 1200 ? 0x0100 : 0x0200);
-      for (unsigned steps = 0; bus.completed_frames == frame; ++steps) {
-        if (steps > 2000000 || cpu.is_stopped)
-          throw std::runtime_error("Twoson traversal stopped: " + cpu.describe_registers());
-        cpu.advance_gameplay(1000000);
-      }
-      (void)dsp.take_stereo_samples();
+      advance(frame - start < 400 || frame - start >= 1200 ? 0x0100 : 0x0200);
       minimum_x = std::min(minimum_x, word(bus, p.party_state.leader_x));
       maximum_x = std::max(maximum_x, word(bus, p.party_state.leader_x));
       observe(false);
@@ -100,13 +154,7 @@ std::vector<unsigned> enter(const GameAssets &assets, unsigned width, bool stair
   if (stairs) {
     const auto stop = bus.completed_frames + 180;
     while (bus.completed_frames < stop) {
-      const auto frame = bus.completed_frames;
-      bus.set_buttons(word(bus, p.party_state.leader_y) > 512 ? 0x0200 : 0);
-      for (unsigned steps = 0; bus.completed_frames == frame; ++steps) {
-        if (steps > 2000000 || cpu.is_stopped) throw std::runtime_error("Door entry stalled: " + cpu.describe_registers());
-        cpu.advance_gameplay(1000000);
-      }
-      (void)dsp.take_stereo_samples();
+      advance(word(bus, p.party_state.leader_y) > 512 ? 0x0200 : 0);
     }
   }
   std::cout << assets.title << " width=" << width << " leader=" << word(bus, p.party_state.leader_x)
@@ -117,7 +165,7 @@ std::vector<unsigned> enter(const GameAssets &assets, unsigned width, bool stair
     ids.push_back(word(bus, npc + role * 2)); std::cout << ' ' << ids.back();
   }
   std::cout << '\n';
-  if (word(bus, enabled) != 0xffff || (!twoson && (stairs ? word(bus, p.party_state.leader_y) > 512 :
+  if (word(bus, enabled) != 0xffff || (!road && (stairs ? word(bus, p.party_state.leader_y) > 512 :
       word(bus, p.party_state.leader_x) != x || word(bus, p.party_state.leader_y) != y)))
     throw std::runtime_error("Synthetic Continue did not enter the requested room");
   return ids;
@@ -127,17 +175,23 @@ int main(int argc, char **argv) {
   if (argc < 2) return 77;
   try {
     const bool twoson = std::string_view(argv[1]) == "--twoson";
-    for (int arg = twoson ? 2 : 1; arg < argc; ++arg) {
+    const bool store = std::string_view(argv[1]) == "--twoson-store";
+    if ((twoson || store) && argc < 3) return 77;
+    for (int arg = (twoson || store) ? 2 : 1; arg < argc; ++arg) {
       const auto assets = load_game_assets(argv[arg], asset_profiles());
-      if (twoson) {
-        for (unsigned width : {398u, 522u, 1024u}) enter(assets, width, false, true);
+      if (store) {
+        for (unsigned width : {256u, 358u, 398u}) enter(assets, width, Route::Store);
         continue;
       }
-      for (bool stairs : {true, false}) {
-        const auto expected = enter(assets, 256, stairs);
+      if (twoson) {
+        for (unsigned width : {398u, 522u, 1024u}) enter(assets, width, Route::Road);
+        continue;
+      }
+      for (auto route : {Route::Stairs, Route::Home}) {
+        const auto expected = enter(assets, 256, route);
         if (expected.empty()) throw std::runtime_error("Native-width control loaded no room NPCs");
         for (unsigned width : {398u, 522u, 1024u}) {
-          const auto actual = enter(assets, width, stairs);
+          const auto actual = enter(assets, width, route);
           for (auto id : expected)
             if (std::find(actual.begin(), actual.end(), id) == actual.end())
               throw std::runtime_error("Widescreen room entry omitted canonical NPC " + std::to_string(id));

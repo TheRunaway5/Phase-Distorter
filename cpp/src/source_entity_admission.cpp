@@ -204,6 +204,7 @@ std::optional<SourceEntityAdmission> SourceEntityAdmission::inspect(const SceneR
   std::array<bool, 30> roles{};
   std::array<bool, task_pool> tasks{};
   std::array<bool, 1584> active{};
+  unsigned live_enemies = 0;
   unsigned role = word(view.work_ram, l.first);
   while (role != 0xffff) {
     if (role >= 60 || (role & 1) || roles[role / 2]) return std::nullopt;
@@ -220,6 +221,7 @@ std::optional<SourceEntityAdmission> SourceEntityAdmission::inspect(const SceneR
     // source tasks remain counted in the physical pool; the spare floor below
     // protects unrelated scheduling without interpreting their programs.
     const bool enemy = npc >= 0x8000 && npc < 0x8000 + 484 && word(view.work_ram, l.enemy_ids + role) < 231;
+    if (enemy) ++live_enemies;
     if (npc < active.size() || enemy) {
       const unsigned limit = task_limit(view, word(view.work_ram, l.scripts + role), proof);
       if (count < limit) result.pending_workers_ = std::min(task_pool, result.pending_workers_ + limit - count);
@@ -239,9 +241,16 @@ std::optional<SourceEntityAdmission> SourceEntityAdmission::inspect(const SceneR
     tasks[task / 2] = true;
     ++result.free_tasks_; task = word(view.work_ram, l.next_task + task);
   }
-  const unsigned maximum = word(view.work_ram, l.enemy_max), enemies = word(view.work_ram, l.enemy_count);
-  if (maximum > 10 || enemies > maximum) return std::nullopt;
-  result.remaining_enemies_ = word(view.work_ram, l.enemy_enabled) ? maximum - enemies : 0;
+  const unsigned maximum = word(view.work_ram, l.enemy_max), count = word(view.work_ram, l.enemy_count);
+  // C02194 zeroes the counter *before* C02140 decrements it for each
+  // departing enemy. A reload can therefore start with a negative word.
+  // Bound that debt by the shared role pool. Keep the source word intact
+  // and count live roles even after new spawns bring the word back to zero.
+  const bool wrapped = count >= 0x10000u - 22;
+  if (maximum > 10 || (!wrapped && count > maximum)) return std::nullopt;
+  const unsigned occupied = std::max(live_enemies, wrapped ? 0u : count);
+  result.remaining_enemies_ = word(view.work_ram, l.enemy_enabled) && occupied < maximum
+      ? maximum - occupied : 0;
   result.enemy_tasks_ = result.remaining_enemies_ * ordinary_enemy_tasks +
                        unsigned(result.remaining_enemies_ && !word(view.work_ram, l.butterfly));
   if (ordinary_world(view)) {

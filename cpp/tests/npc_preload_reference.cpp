@@ -143,6 +143,37 @@ NpcPlacement anchor(const GameAssets &assets, unsigned id) {
   throw std::runtime_error("Missing authored NPC reference placement");
 }
 
+void reload_after_enemies(const GameAssets &assets, MainCpuRuntime runtime) {
+  // Both first-floor Twoson store clerks must still load when entering
+  // with a pending decrement from the previous room.
+  for (unsigned id : {288u, 289u}) {
+    const auto clerk = anchor(assets, id);
+    for (unsigned width : {256u, 358u, 398u, 522u}) {
+      context = assets.title + " store clerk=" + std::to_string(id) + " width=" + std::to_string(width);
+      Fixture f(assets, width, runtime);
+      f.camera(clerk.x - 128, clerk.y - 96, clerk.tileset);
+      f.put(f.enemy_count, 0xffff);
+      f.call(f.cell, clerk.x / 256, clerk.y / 256);
+      check(f.contains(id), "Shop reload lost the clerk");
+    }
+  }
+  // Dungeon Man, Good Night Bench. Map teardown zeros the enemy word
+  // before destroying the previous enemies, each of which decrements it.
+  const auto bench = anchor(assets, 1200);
+  for (unsigned width : {256u, 358u, 398u, 522u}) {
+    context = assets.title + " post-rest reload width=" + std::to_string(width);
+    Fixture f(assets, width, runtime);
+    f.camera(bench.x - 128, bench.y - 96, bench.tileset);
+    f.put(f.enemy_count, 0xfffc);
+    f.call(f.cell, bench.x / 256, bench.y / 256);
+    check(f.contains(1200) && f.contains(1202), "Room reload lost the bench or plant");
+    check(f.get(f.enemy_count) == 0xfffc, "Preload mutated the source counter");
+    if (width == 256) continue; // Native-width loading never consults the extra budget.
+    const auto budget = SourceEntityAdmission::inspect(f.bus.scene_read_view());
+    check(budget && budget->remaining_enemies() == 10, "Wrapped enemy count lost the new room budget");
+  }
+}
+
 void room_entry(const GameAssets &assets, MainCpuRuntime runtime) {
   const NpcCatalog catalog(assets.image, npc_catalog_layout(assets.version, false));
   for (auto [center_x, center_y] : std::array<std::array<unsigned, 2>, 6>{{
@@ -702,6 +733,12 @@ void enemy_capacity_coexistence(const GameAssets &assets) {
     const auto capacity = SourceEntityAdmission::inspect(f.bus.scene_read_view());
     check(capacity && capacity->can_admit_enemy_group(10 - enemies, (10 - enemies) * 4) == (enemies != 10),
           "NPC initialization spent reserved future enemy task capacity");
+    for (unsigned counter : {0xfffcu, 0u}) {
+      f.put(f.enemy_count, counter);
+      const auto after_rest = SourceEntityAdmission::inspect(f.bus.scene_read_view());
+      check(after_rest && after_rest->remaining_enemies() == 10 - enemies,
+            "A stale counter allowed extra enemies beyond the active role limit");
+    }
   }
 }
 void negative_source_camera(const GameAssets &assets) {
@@ -773,6 +810,7 @@ int main(int argc, char **argv) {
     for (int i = traffic_only ? 2 : 1; i < argc; ++i) {
       const auto assets = load_game_assets(argv[i], asset_profiles());
       for (auto runtime : {MainCpuRuntime::Ported, MainCpuRuntime::Legacy}) {
+        if (!traffic_only) reload_after_enemies(assets, runtime);
         traffic_visible_respawn(assets, runtime);
         if (traffic_only) continue;
         passive_vehicles(assets, runtime);
